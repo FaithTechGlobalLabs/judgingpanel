@@ -471,10 +471,13 @@ function renderBg(){
   if(!render())return;
   Object.keys(keep).forEach(function(id){var n=document.getElementById(id);if(n)n.value=keep[id];});
 }
+var renderedMode=null;
 function render(){
+  /* Hold off redrawing under someone typing, unless the screen itself is
+     changing (e.g. #host typed in the address bar while the code box has focus). */
   var ae=document.activeElement;
-  if(ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT")&&view.contains(ae)){pendingRender=true;return false;}
-  pendingRender=false;
+  if(mode===renderedMode&&ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT")&&view.contains(ae)){pendingRender=true;return false;}
+  pendingRender=false;renderedMode=mode;
   var y=window.scrollY||0;
   paintHeader();
   view.className=(mode==="host")?"wrap wide":"wrap";
