@@ -20,6 +20,30 @@ Four criteria, scored 1 to 5, 20 points per judge per project:
 
 Judges can also leave private notes and nominate a project for award categories.
 
+Projects are ranked by **average** judge total: a project's total divided by the
+judges who scored all four criteria on it. Once every judge has scored every
+project this is the same order as ranking by total, but it does not punish a
+project one judge skipped.
+
+## Host dashboard (`#host`)
+
+- **Stage and next step**: Set up, Scoring, Locked, Revealed, with the one action
+  to take next. Closing scoring and revealing results both ask first.
+- **Standings**: average, per-criterion averages, spread between judges (5+
+  points is flagged *Split*), and a per-judge breakdown with notes.
+- **Who has scored what**: judges by projects, so you can see who to chase, plus
+  each judge's average given against the panel's.
+- **Award nominations** per category, with ties flagged. Refreshes every 10 s.
+
+## Judge summary
+
+Once a judge has scored every project they land on a summary: their own
+ranking, per-criterion squares, nominations, notes, and how they scored overall.
+It shows which judges have finished (never their scores) and, once the host
+reveals results, the panel standings beside the judge's own scores. The page
+refreshes on its own, and a score that fails to save is kept in the browser and
+retried until it lands.
+
 ## How the data is protected
 
 The Supabase publishable key in `config.js` is meant to be in the page, and on
@@ -33,6 +57,7 @@ its own it opens nothing:
   generated. The server will not return another judge's scores to them, so
   blind judging is enforced in the database rather than hidden in the interface.
 - Results stay hidden from judges until the host publishes them.
+- `jp_panel_status` tells judges who has finished, by name and count only.
 
 ## Layout
 

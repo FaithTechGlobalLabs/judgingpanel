@@ -166,6 +166,110 @@ td.nm{white-space:normal;min-width:190px}
 @media (max-width:560px){.editrow{grid-template-columns:1fr}.scale button{height:52px}}
 </style>
 
+<style>
+/* dashboards: host overview and the judge's summary */
+.grid2{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:14px;align-items:start}
+.grid2.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:900px){.grid2,.grid2.even{grid-template-columns:1fr}}
+.cardhead{display:flex;align-items:baseline;justify-content:space-between;gap:6px 12px;flex-wrap:wrap}
+.cardhead h3{font-size:17px}
+.phase{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.phase .st{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:500;color:var(--muted);padding:4px 11px 4px 4px;border-radius:99px;border:1px solid var(--line)}
+.phase .st i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700;background:var(--surface-2);color:var(--muted)}
+.phase .st.done{color:var(--ink)}
+.phase .st.done i{background:var(--ink);color:var(--surface)}
+.phase .st.now{color:var(--ink);border-color:var(--ink);font-weight:600}
+.phase .st.now i{background:var(--ft-yellow-100);color:var(--ft-black)}
+.phase .sep{width:12px;height:1px;background:var(--line-strong)}
+.live{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--good)}
+.live.stale::before{background:var(--crit)}
+.next{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;border-radius:var(--r);padding:14px 16px;background:var(--surface-2)}
+.next .msg{flex:1 1 300px;min-width:0}
+.next .msg b{display:block;font-family:var(--ft-font-head);font-size:16.5px;font-weight:600;letter-spacing:-.01em}
+.next .msg span{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+.next.go{background:var(--ft-yellow-100);color:var(--ft-black)}
+.next.go .msg span{color:#45423B}
+.next.go .btn:not(.pri){background:#fff;color:var(--ft-black);border-color:rgba(16,16,16,.25)}
+.next.go .btn.pri{background:var(--ft-black);border-color:var(--ft-black);color:#fff}
+.tile span+b{margin-top:6px}
+.tile b{font-variant-numeric:normal}
+.tile small{display:block;font-size:12.5px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b.txt{font-size:20px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.tile span{display:block}
+/* bars: one series, ink on a quiet track, rounded data end */
+.bar{display:flex;align-items:center;gap:9px;min-width:150px}
+.bar .tr{flex:1;height:8px;background:var(--surface-2);border-radius:4px;overflow:hidden;min-width:56px}
+.bar .fl{height:100%;background:var(--ink);border-radius:0 4px 4px 0}
+.bar .v{font-family:var(--ft-font-head);font-weight:600;font-variant-numeric:tabular-nums;min-width:44px;text-align:right;font-size:14.5px}
+.bar.sm{min-width:110px}.bar.sm .tr{height:6px}.bar.sm .v{font-size:13px;min-width:22px}
+/* score heat cells: one hue (FaithTech blue), light to dark = 1 to 5; the number is always printed */
+.hc{display:inline-grid;place-items:center;min-width:40px;height:28px;padding:0 7px;border-radius:6px;font-variant-numeric:tabular-nums;font-weight:600;font-size:13px}
+.h0{color:var(--muted)}
+.h1{background:#E4F6FE;color:var(--ft-black)}
+.h2{background:#B6E9FC;color:var(--ft-black)}
+.h3{background:#6FD0F5;color:var(--ft-black)}
+.h4{background:#109FE0;color:var(--ft-black)}
+.h5{background:#0A5F87;color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .h1{background:#12303D;color:#fff}:root:not([data-theme="light"]) .h2{background:#14506A;color:#fff}:root:not([data-theme="light"]) .h3{background:#0E7DB0;color:#fff}:root:not([data-theme="light"]) .h4{background:#3CB8EC;color:var(--ft-black)}:root:not([data-theme="light"]) .h5{background:#9BE3FF;color:var(--ft-black)}}
+.cells{display:flex;gap:4px}
+/* standings */
+table.st td{vertical-align:middle}
+table.st td.pj{white-space:normal;min-width:200px}
+.pjbtn{border:0;background:transparent;padding:0;text-align:left;cursor:pointer;color:var(--ink);font:inherit;display:flex;gap:10px;align-items:flex-start;width:100%}
+.pjbtn b{display:block;font-family:var(--ft-font-head);font-weight:600;font-size:15px;line-height:1.3}
+.pjbtn small{display:block;font-size:12.5px;color:var(--muted)}
+.pjbtn .chev{margin-left:auto;color:var(--muted);font-size:12px;padding-top:3px;transition:transform .15s}
+.pjbtn[aria-expanded=true] .chev{transform:rotate(90deg)}
+.rk1{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font-family:var(--ft-font-head);font-weight:600;font-variant-numeric:tabular-nums}
+tr.lead .rk1{background:var(--ft-yellow-100);color:var(--ft-black)}
+.split{display:inline-block;margin-left:6px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:5px;background:var(--ft-orange-100);color:var(--ft-black)}
+td.detail{white-space:normal;background:var(--surface-2);padding:14px 16px}
+.inner{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow-x:auto}
+.inner table{font-size:13.5px}
+.inner th{position:static}
+.inner td.nt{white-space:pre-wrap;min-width:240px;max-width:420px;color:var(--ink)}
+/* award tally */
+.awgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px 28px}
+.awblock{display:flex;flex-direction:column;gap:7px;min-width:0}
+.awhead{display:flex;align-items:center;gap:8px}
+.awhead b{font-weight:600;font-size:14px}
+.awline{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;font-size:13.5px}
+.awline span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.aw{background:var(--ft-yellow-100);color:var(--ft-black);border-color:transparent;font-weight:600}
+.chip.tie{background:var(--ft-orange-100);color:var(--ft-black);border-color:transparent}
+/* progress matrix */
+table.mx td,table.mx th{text-align:center}
+table.mx td.jn,table.mx th.jn{text-align:left;white-space:normal;min-width:150px}
+table.mx th .pnum{margin:0 auto 4px}
+table.mx th .pt{display:block;max-width:110px;margin:0 auto;overflow:hidden;text-overflow:ellipsis;text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:var(--ink)}
+.sc{display:inline-block;min-width:46px;padding:4px 8px;border-radius:6px;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.sc.ok{background:var(--ft-green-100);color:var(--ft-black)}
+.sc.part{background:var(--ft-yellow-100);color:var(--ft-black)}
+.sc.none{color:var(--muted);font-weight:500}
+.legend{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--muted)}
+.legend .sc{min-width:0;padding:1px 7px;font-size:11.5px}
+/* judge summary */
+.hero{display:flex;gap:16px;align-items:flex-start}
+.check{width:46px;height:46px;border-radius:50%;background:var(--ft-green-100);color:var(--ft-black);display:grid;place-items:center;flex:none}
+.hero h2{font-size:24px;line-height:1.2;margin-top:3px}
+.rk{display:flex;flex-direction:column}
+.rkrow{display:grid;grid-template-columns:34px minmax(0,1fr) 190px auto;gap:8px 14px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.rk .rkrow:first-child{border-top:0;padding-top:4px}
+.rkn{font-family:var(--ft-font-head);font-weight:600;font-size:22px;font-variant-numeric:tabular-nums;line-height:1}
+.rkt b{display:block;font-family:var(--ft-font-head);font-weight:600;font-size:16px;line-height:1.3}
+.rkt small{display:block;font-size:12.5px;color:var(--muted)}
+.rkt .awchips{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.rkt .nt{font-size:13px;color:var(--muted);white-space:pre-wrap;margin-top:6px;line-height:1.45}
+@media (max-width:640px){.rkrow{grid-template-columns:28px minmax(0,1fr)}.rkrow>.bar,.rkrow>.cells{grid-column:2}}
+.awrow{display:grid;grid-template-columns:minmax(110px,40%) minmax(0,1fr);gap:10px;align-items:baseline;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.awrow:first-child{border-top:0;padding-top:0}
+.awrow .nm{font-weight:600}
+.critrow{display:grid;grid-template-columns:minmax(110px,40%) minmax(0,1fr);gap:10px;align-items:center;font-size:14px}
+.youcol{border-left:1px solid var(--line)}
+.jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+</style>
+
 <script>
 "use strict";
 (function(){
@@ -176,12 +280,15 @@ const CRITERIA=[
  {k:"presentation",label:"Presentation",q:"How well did the team communicate with each other and the audience?\nHow well did they respond to questions from judges?"}
 ];
 const MAXC=5, MAXTOTAL=CRITERIA.length*MAXC;
-const LS={code:"jp.code",host:"jp.host",token:"jp.token",judge:"jp.judge",draft:"jp.draft"};
+const LS={code:"jp.code",host:"jp.host",token:"jp.token",judge:"jp.judge",draft:"jp.draft",dirty:"jp.dirty"};
+const SPLIT=5; /* judge totals this far apart on one project get flagged for discussion */
 var CFG=window.JP_CONFIG||{};
 
-var token=null,panel=null,myScores=null,hostData=null;
-var mode="boot",openPid=null,hostTab="results",editPid=null;
-var gateErr="",saveErr=false,poller=null;
+var token=null,panel=null,myScores=null,hostData=null,status=null;
+var mode="boot",openPid=null,hostTab="results",editPid=null,judgeTab="score";
+var gateErr="",saveErr=false,poller=null,judgePoller=null,ticker=null;
+var lastSync=0,syncFailed=false,lastSavedAt=0,statusSupported=true;
+var panelSig="",statusSig="",hostSig="",resultsSig="",pendingRender=false;
 var view=document.getElementById("view");
 
 /* ---------- helpers ---------- */
@@ -213,6 +320,38 @@ function field(id,label,v,type,ph){
   i.id=id;i.value=v||"";if(ph)i.placeholder=ph;l.appendChild(i);return l;
 }
 function val(id){var n=document.getElementById(id);return n?n.value.trim():"";}
+function sig(o){try{return JSON.stringify(o)}catch(e){return String(Math.random())}}
+function fmt1(n){return (Math.round(n*10)/10).toFixed(1);}
+function heat(v){var k=Math.round(v);return "hc h"+(k>=1&&k<=5?k:0);}
+function ago(ts){
+  if(!ts)return "never";var s=Math.max(0,Math.round((Date.now()-ts)/1000));
+  if(s<15)return "just now";if(s<60)return s+" s ago";
+  var m=Math.round(s/60);if(m<60)return m+" min ago";
+  var h=Math.round(m/60);return h<24?h+" h ago":Math.round(h/24)+" d ago";
+}
+function clock(ts){try{return new Date(ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}catch(e){return ""}}
+function names(list){if(list.length<2)return list.join("");return list.slice(0,-1).join(", ")+" and "+list[list.length-1];}
+function plural(n,one,many){return n+" "+(n===1?one:(many||one+"s"));}
+function barEl(v,max,label,cls){
+  var b=el("div","bar"+(cls?" "+cls:"")),tr=el("div","tr"),fl=el("div","fl");
+  fl.style.width=Math.max(0,Math.min(100,max?v/max*100:0))+"%";
+  tr.appendChild(fl);b.appendChild(tr);b.appendChild(el("span","v",label));return b;
+}
+function btn(label,cls,fn){var b=el("button","btn"+(cls?" "+cls:""),label);b.type="button";b.addEventListener("click",fn);return b;}
+function checkIcon(){
+  var ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg"),p=document.createElementNS(ns,"path");
+  s.setAttribute("viewBox","0 0 24 24");s.setAttribute("width","22");s.setAttribute("height","22");s.setAttribute("aria-hidden","true");
+  p.setAttribute("d","M5 12.5l4.3 4.3L19 7.3");p.setAttribute("fill","none");p.setAttribute("stroke","currentColor");
+  p.setAttribute("stroke-width","2.4");p.setAttribute("stroke-linecap","round");p.setAttribute("stroke-linejoin","round");
+  s.appendChild(p);return s;
+}
+/* rank with ties: rows already sorted best first; same(a,b) says two rows tie */
+function assignRanks(sorted,same,eligible){
+  sorted.forEach(function(r,i){
+    if(eligible&&!eligible(r)){r.rank=null;return;}
+    var prev=sorted[i-1];r.rank=(prev&&prev.rank&&same(prev,r))?prev.rank:i+1;
+  });
+}
 
 /* ---------- supabase ---------- */
 function rpc(fn,args){
@@ -222,7 +361,7 @@ function rpc(fn,args){
     headers:{"Content-Type":"application/json","apikey":CFG.key,"Authorization":"Bearer "+CFG.key},
     body:JSON.stringify(args||{})
   }).then(function(r){
-    if(!r.ok)return r.text().then(function(t){throw new Error(fn+" failed ("+r.status+")")});
+    if(!r.ok)return r.text().then(function(){var e=new Error(fn+" failed ("+r.status+")");e.status=r.status;throw e;});
     return r.json();
   });
 }
@@ -241,14 +380,50 @@ function bootJudge(){
   mode="loading";render();
   rpc("jp_panel",{p_code:code}).then(function(res){
     if(!res||!res.ok){lsDel(LS.code);gateErr="That event code is not recognised.";mode="gate";return render();}
-    panel=res;
-    return rpc("jp_my_scores",{p_code:code,p_token:token}).then(function(ms){
-      myScores=(ms&&ms.scores)||null;
-      if(myScores&&myScores.judgeName)lsSet(LS.judge,myScores.judgeName);
-      if(!myScores){var d=lsGet(LS.draft);if(d){try{myScores=JSON.parse(d)}catch(e){}}}
-      mode=judgeName()?"judge":"name";render();
-    });
+    return enterPanel(code,res);
   }).catch(function(err){gateErr=err.message||"Could not reach the server.";mode="gate";render();});
+}
+/* After the event code checks out: load my scorecard. A draft this device
+   never managed to send wins over the server's older copy, and goes up now. */
+function enterPanel(code,res){
+  panel=res;panelSig=sig(res);
+  return rpc("jp_my_scores",{p_code:code,p_token:token}).then(function(ms){
+    var server=(ms&&ms.scores)||null,draft=null;
+    try{draft=JSON.parse(lsGet(LS.draft)||"null")}catch(e){}
+    var unsent=!!(lsGet(LS.dirty)&&draft&&draft.entries);
+    if(unsent){myScores=draft;if(!myScores.judgeName&&server)myScores.judgeName=server.judgeName;}
+    else myScores=server||draft;
+    if(myScores&&myScores.judgeName)lsSet(LS.judge,myScores.judgeName);
+    mode=judgeName()?"judge":"name";gateErr="";
+    judgeTab=myProgress().complete?"summary":"score";
+    render();
+    if(unsent)doSave();
+    if(res.event.resultsPublished)loadPublished();
+    loadStatus().then(function(ch){if(ch&&mode==="judge")renderBg();});
+    startJudgePoll();
+  });
+}
+function startJudgePoll(){if(!judgePoller)judgePoller=setInterval(refreshJudge,20000);}
+function refreshJudge(){
+  if(mode!=="judge"||document.hidden)return;
+  var code=lsGet(LS.code);if(!code)return;
+  var changed=false;
+  rpc("jp_panel",{p_code:code}).then(function(res){
+    if(!res||!res.ok)return;
+    var s=sig(res);if(s!==panelSig){panelSig=s;panel=res;changed=true;}
+    if(res.event.resultsPublished)loadPublished();
+    else if(rpcResultsCache.length||resultsLoaded){rpcResultsCache=[];resultsLoaded=false;resultsSig="";changed=true;}
+    return loadStatus().then(function(ch){if(ch)changed=true;});
+  }).then(function(){if((changed||pendingRender)&&mode==="judge")renderBg();}).catch(function(){});
+}
+/* Who on the panel has finished (names and counts only). Optional: if the
+   function is not deployed the summary simply leaves that card out. */
+function loadStatus(){
+  var code=lsGet(LS.code);
+  if(!statusSupported||!code)return Promise.resolve(false);
+  return rpc("jp_panel_status",{p_code:code}).then(function(r){
+    if(!r||!r.ok)return false;var s=sig(r);if(s===statusSig)return false;statusSig=s;status=r;return true;
+  }).catch(function(err){if(err&&(err.status===404||err.status===400))statusSupported=false;return false;});
 }
 function bootHost(){
   var hc=lsGet(LS.host);
@@ -259,24 +434,47 @@ function bootHost(){
 function loadHost(hc){
   return rpc("jp_host",{p_host_code:hc}).then(function(res){
     if(!res||!res.ok)throw new Error("bad host code");
-    hostData=res;mode="host";render();startPoll();
+    hostData=res;hostSig=sig(res);lastSync=Date.now();syncFailed=false;mode="host";render();startPoll();
   });
 }
-function startPoll(){
-  if(poller)return;
-  poller=setInterval(function(){
-    if(mode!=="host"||document.hidden)return;
-    var hc=lsGet(LS.host);if(!hc)return;
-    rpc("jp_host",{p_host_code:hc}).then(function(res){
-      if(res&&res.ok){hostData=res;if(mode==="host")render();}
-    }).catch(function(){});
-  },12000);
+function refreshHost(){
+  var hc=lsGet(LS.host);if(mode!=="host"||!hc)return Promise.resolve();
+  return rpc("jp_host",{p_host_code:hc}).then(function(res){
+    if(!res||!res.ok)return;
+    lastSync=Date.now();syncFailed=false;
+    var s=sig(res);
+    if(s!==hostSig||pendingRender){hostSig=s;hostData=res;renderBg();}else paintSync();
+  }).catch(function(){syncFailed=true;paintSync();});
 }
+function startPoll(){
+  if(!poller)poller=setInterval(function(){if(!document.hidden)refreshHost();},10000);
+  if(!ticker)ticker=setInterval(paintSync,5000);
+}
+function paintSync(){
+  view.querySelectorAll("[data-ago]").forEach(function(x){x.textContent=ago(+x.getAttribute("data-ago"));});
+  var n=document.getElementById("syncAgo");if(!n)return;
+  var stale=syncFailed||(Date.now()-lastSync>45000);
+  n.className="live"+(stale?" stale":"");
+  n.textContent=(syncFailed?"Connection lost. Last update ":"Live · updated ")+ago(lastSync);
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden)return;
+  if(mode==="host")refreshHost();else if(mode==="judge")refreshJudge();
+});
 
 /* ---------- render ---------- */
+/* A background refresh never redraws under someone typing, and keeps any
+   half-typed field values (a project form, a judge name) across the redraw. */
+function renderBg(){
+  var keep={};
+  view.querySelectorAll("input[id],textarea[id]").forEach(function(n){keep[n.id]=n.value;});
+  if(!render())return;
+  Object.keys(keep).forEach(function(id){var n=document.getElementById(id);if(n)n.value=keep[id];});
+}
 function render(){
   var ae=document.activeElement;
-  if(ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT")&&view.contains(ae))return;
+  if(ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT")&&view.contains(ae)){pendingRender=true;return false;}
+  pendingRender=false;
   var y=window.scrollY||0;
   paintHeader();
   view.className=(mode==="host")?"wrap wide":"wrap";
@@ -288,6 +486,8 @@ function render(){
   else if(mode==="hostgate")view.appendChild(viewHostGate());
   else if(mode==="host")view.appendChild(viewHost());
   if(y)window.scrollTo(0,y);
+  if(mode==="host")paintSync();
+  return true;
 }
 function spinner(){var b=el("div","center"),i=el("div");i.style.textAlign="center";
   i.appendChild(el("div","spin"));i.appendChild(el("p","small muted","Loading"));b.appendChild(i);return b;}
@@ -304,10 +504,7 @@ document.getElementById("viewBtn").addEventListener("click",function(){
   if(mode==="host"){location.hash="";bootJudge();}
   else{location.hash="#host";bootHost();}
 });
-document.getElementById("switchBtn").addEventListener("click",function(){
-  if(!confirm("Score as a different judge on this device? Scores you already saved stay with the host."))return;
-  lsDel(LS.judge);lsDel(LS.draft);myScores=null;mode="name";render();
-});
+document.getElementById("switchBtn").addEventListener("click",function(){changeJudge();});
 window.addEventListener("hashchange",function(){isHostRoute()?bootHost():bootJudge();});
 
 /* ---------- gates ---------- */
@@ -331,12 +528,8 @@ function viewGate(){
   return codeCard("Enter the event code",14,"The host gives this to the judging panel.","Event code",function(v,fail){
     rpc("jp_panel",{p_code:v}).then(function(res){
       if(!res||!res.ok)return fail("That code is not recognised. Check it with the host.");
-      lsSet(LS.code,v);panel=res;
-      return rpc("jp_my_scores",{p_code:v,p_token:token}).then(function(ms){
-        myScores=(ms&&ms.scores)||null;
-        if(myScores&&myScores.judgeName)lsSet(LS.judge,myScores.judgeName);
-        mode=judgeName()?"judge":"name";gateErr="";render();
-      });
+      lsSet(LS.code,v);
+      return enterPanel(v,res);
     }).catch(function(){fail("Could not reach the server. Check your connection.");});
   });
 }
@@ -379,8 +572,9 @@ function viewName(){
   card.appendChild(b2);box.appendChild(card);return box;
 }
 function signOutJudge(){
-  lsDel(LS.code);lsDel(LS.judge);lsDel(LS.draft);
-  panel=null;myScores=null;openPid=null;gateErr="";
+  lsDel(LS.code);lsDel(LS.judge);lsDel(LS.draft);lsDel(LS.dirty);
+  panel=null;myScores=null;openPid=null;gateErr="";status=null;statusSig="";judgeTab="score";
+  rpcResultsCache=[];resultsLoaded=false;resultsSig="";
   location.hash="";mode="gate";render();
 }
 function signOutHost(){
@@ -391,87 +585,138 @@ function signOutHost(){
 function chooseName(n){
   lsSet(LS.judge,n);
   myScores=myScores||{entries:{}};myScores.judgeName=n;
-  mode="judge";render();saveScores();
+  mode="judge";judgeTab="score";render();saveScores();startJudgePoll();
+}
+function changeJudge(){
+  if(!confirm("Score as a different judge on this device? Scores you already saved stay with the host."))return;
+  lsDel(LS.judge);lsDel(LS.draft);lsDel(LS.dirty);myScores=null;judgeTab="score";mode="name";render();
 }
 
 /* ---------- saving ---------- */
-var saveTimer=null,saveInflight=false,savePending=false;
+/* Every edit lands in this browser first (draft + an "unsent" flag), then goes
+   to the server. A failed send retries with backoff and again when the device
+   comes back online; the flag clears only once the latest edit is confirmed. */
+var saveTimer=null,saveInflight=false,savePending=false,retryTimer=null,retryDelay=0,editSeq=0;
 function saveScores(){
-  try{lsSet(LS.draft,JSON.stringify(myScores||{}))}catch(e){}
+  editSeq++;
+  try{lsSet(LS.draft,JSON.stringify(myScores||{}));lsSet(LS.dirty,"1");}catch(e){}
   if(saveTimer)clearTimeout(saveTimer);
   saveTimer=setTimeout(doSave,700);
 }
 function doSave(){
+  saveTimer=null;
+  if(retryTimer){clearTimeout(retryTimer);retryTimer=null;}
   if(saveInflight){savePending=true;return;}
   var code=lsGet(LS.code);if(!code||!myScores)return;
-  saveInflight=true;
+  saveInflight=true;var seq=editSeq;
   rpc("jp_save_scores",{p_code:code,p_token:token,p_name:myScores.judgeName||"",p_entries:myScores.entries||{}})
    .then(function(res){
       saveInflight=false;
       if(!res||!res.ok){
-        if(res&&res.reason==="closed"){setSaveErr(true,"Scoring is closed, so this was not saved.");}
-        else setSaveErr(true,"Your last change was not saved.");
-      } else setSaveErr(false);
+        if(res&&res.reason==="closed")setSaveErr(true,"Scoring is closed, so your last change was not saved.");
+        else{setSaveErr(true,"Your last change did not save. Trying again.");scheduleRetry();}
+      } else {
+        if(seq===editSeq&&!saveTimer)lsDel(LS.dirty);
+        lastSavedAt=Date.now();retryDelay=0;setSaveErr(false);
+        if(myProgress().complete)loadStatus().then(function(ch){if(ch&&mode==="judge")renderBg();});
+      }
       if(savePending){savePending=false;doSave();}
    })
-   .catch(function(){saveInflight=false;setSaveErr(true,"No connection, so your last change is only on this device.");
-      if(savePending){savePending=false;}});
+   .catch(function(){
+      saveInflight=false;savePending=false;
+      setSaveErr(true,"No connection. Your scores are safe in this browser and will send on their own when you are back online.");
+      scheduleRetry();
+   });
 }
+function scheduleRetry(){
+  if(retryTimer)return;
+  retryDelay=Math.min(30000,retryDelay?retryDelay*2:3000);
+  retryTimer=setTimeout(function(){retryTimer=null;doSave();},retryDelay);
+}
+window.addEventListener("online",function(){if(lsGet(LS.dirty)&&mode==="judge")doSave();});
+window.addEventListener("beforeunload",function(e){if(saveTimer||saveInflight||retryTimer){e.preventDefault();e.returnValue="";}});
 var saveMsg="";
+function saveLine(){
+  if(saveErr)return saveMsg;
+  return (lastSavedAt?"All scores saved at "+clock(lastSavedAt):"All scores saved")+". Other judges cannot see them.";
+}
 function setSaveErr(bad,msg){
   var was=saveErr;saveErr=bad;saveMsg=msg||"";
   var n=document.getElementById("saveState");
-  if(n){n.className="savemark"+(bad?" bad":" ok");n.textContent=bad?saveMsg:"All scores saved";}
-  if(was!==bad)render();
+  if(n){n.className="savemark"+(bad?" bad":" ok");n.textContent=saveLine();}
+  if(was!==bad)renderBg();
+}
+function myProgress(){
+  var ps=(panel&&panel.projects)||[],done=0,sum=0;
+  ps.forEach(function(p){var t=entryTotal(entryOf(myScores,p.id));sum+=t.total;if(t.filled===CRITERIA.length)done++;});
+  return {done:done,total:ps.length,sum:sum,complete:ps.length>0&&done===ps.length};
 }
 function setEntry(pid,key,v,quiet){
+  var wasComplete=myProgress().complete;
   myScores=myScores||{judgeName:judgeName()||"",entries:{}};
   myScores.entries=myScores.entries||{};
   var e=Object.assign({},myScores.entries[pid]||{});
   if(v===null||v===""||(Array.isArray(v)&&!v.length))delete e[key];else e[key]=v;
   myScores.entries[pid]=e;myScores.judgeName=judgeName()||myScores.judgeName||"";
   saveScores();
+  if(!wasComplete&&myProgress().complete)toast("Every project is scored. Your summary is ready.");
   if(!quiet)render();
 }
 
 /* ---------- judge view ---------- */
 function viewJudge(){
   var root=el("div","stack");root.style.paddingTop="18px";
-  var ev=panel.event,projects=panel.projects||[];
-  if(saveErr){var wf=el("div","banner crit");wf.textContent=saveMsg+" Your scores are kept on this device, so nothing is lost. They will go up as soon as the connection returns.";root.appendChild(wf);}
+  var ev=panel.event,projects=panel.projects||[],pr=myProgress();
+  if(!pr.complete)judgeTab="score";
+  if(saveErr){var wf=el("div","banner crit");wf.textContent=saveMsg;root.appendChild(wf);}
+  if(pr.complete){
+    var tabs=el("div","tabs");tabs.setAttribute("role","tablist");
+    [["summary","My summary"],["score","My scores"]].forEach(function(t){
+      var b=el("button",null,t[1]);b.type="button";b.setAttribute("role","tab");
+      b.setAttribute("aria-selected",judgeTab===t[0]?"true":"false");
+      b.addEventListener("click",function(){judgeTab=t[0];openPid=null;render();window.scrollTo(0,0);});
+      tabs.appendChild(b);});
+    root.appendChild(tabs);
+  }
+  if(judgeTab==="summary"){root.appendChild(viewSummary());root.appendChild(deviceCard(ev));return root;}
   if(ev.scoringOpen===false){var cb=el("div","banner warn");cb.textContent="Scoring is closed. Your saved scores are locked in.";root.appendChild(cb);}
-  if(ev.resultsPublished)root.appendChild(resultsBlock());
+  if(ev.resultsPublished)root.appendChild(resultsCard(null));
   if(!projects.length){
     var e0=el("div","card pad stack");e0.appendChild(el("h2",null,"No projects yet"));
-    e0.appendChild(el("p","small muted","The host has not added them. Pull down to refresh once they say they are ready."));
-    root.appendChild(e0);return root;
+    e0.appendChild(el("p","small muted","The host has not added them yet. This page checks again on its own."));
+    root.appendChild(e0);root.appendChild(deviceCard(ev));return root;
   }
-  var done=0,sum=0;
-  projects.forEach(function(p){var t=entryTotal(entryOf(myScores,p.id));sum+=t.total;if(t.filled===CRITERIA.length)done++;});
   var head=el("div","card pad stack"),hr=el("div","row"),ht=el("div","grow");
   ht.appendChild(flour("div","sec-title","Your progress",8));
-  ht.appendChild(el("div",null,done+" of "+projects.length+" projects scored"));
+  ht.appendChild(el("div",null,pr.done+" of "+projects.length+" projects scored"));
   hr.appendChild(ht);
-  var tot=el("div","pscore has",sum+" of "+(projects.length*MAXTOTAL)+" pts");hr.appendChild(tot);
+  hr.appendChild(el("div","pscore has",pr.sum+" of "+(projects.length*MAXTOTAL)+" pts"));
   head.appendChild(hr);
   var pw=el("div","progwrap"),pb=el("div","progbar");
-  pb.style.width=(projects.length?Math.round(done/projects.length*100):0)+"%";pw.appendChild(pb);head.appendChild(pw);
-  var ss=el("div","savemark"+(saveErr?" bad":" ok"));ss.id="saveState";
-  ss.textContent=saveErr?saveMsg:"All scores saved. Other judges cannot see them.";
-  head.appendChild(ss);root.appendChild(head);
+  pb.style.width=(projects.length?Math.round(pr.done/projects.length*100):0)+"%";pw.appendChild(pb);head.appendChild(pw);
+  var ss=el("div","savemark"+(saveErr?" bad":" ok"));ss.id="saveState";ss.textContent=saveLine();
+  head.appendChild(ss);
+  if(pr.complete){
+    var fin=el("div","next go"),fm=el("div","msg");
+    fm.appendChild(el("b",null,"Every project is scored"));
+    fm.appendChild(el("span",null,ev.scoringOpen===false?"Your scores are locked in. See how you ranked the projects.":"You can still change anything here until the host closes scoring."));
+    fin.appendChild(fm);
+    fin.appendChild(btn("See my summary","pri",function(){judgeTab="summary";openPid=null;render();window.scrollTo(0,0);}));
+    head.appendChild(fin);
+  }
+  root.appendChild(head);
   var list=el("div","plist");
   projects.forEach(function(p,i){list.appendChild(projectCard(p,i,projects));});
   root.appendChild(list);
-
+  root.appendChild(deviceCard(ev));
+  return root;
+}
+function deviceCard(ev){
   var foot=el("div","card pad stack");
   foot.appendChild(el("div","sec-title","This device"));
   foot.appendChild(el("p","small muted","Signed in as "+(judgeName()||"a judge")+" for "+(ev.name||"this event")+". Your scores are stored on the server, not here. This browser just holds the key to your scorecard, so stay in this browser: a different one, or clearing your browsing data, would start you a second blank scorecard."));
   var fr=el("div","row");
-  var sw=el("button","btn sm","Change judge");
-  sw.addEventListener("click",function(){
-    if(!confirm("Score as a different judge on this device? Scores you already saved stay with the host."))return;
-    lsDel(LS.judge);lsDel(LS.draft);myScores=null;mode="name";render();});
-  fr.appendChild(sw);
+  fr.appendChild(btn("Change judge","sm",changeJudge));
   var hd=el("button","btn sm","Host dashboard");
   hd.addEventListener("click",function(){location.hash="#host";bootHost();});
   fr.appendChild(hd);
@@ -482,8 +727,7 @@ function viewJudge(){
   fr.appendChild(so);
   foot.appendChild(fr);
   foot.appendChild(el("p","tiny muted","The host dashboard needs its own code. It is not the code you used to get in here."));
-  root.appendChild(foot);
-  return root;
+  return foot;
 }
 
 function projectCard(p,i,projects){
@@ -551,36 +795,236 @@ function projectCard(p,i,projects){
   ta.value=e.notes||"";if(locked)ta.disabled=true;
   ta.addEventListener("input",function(){setEntry(p.id,"notes",ta.value,true);});
   nw.appendChild(ta);body.appendChild(nw);
-  var nav=el("div","row");
-  if(i<projects.length-1){var nx=el("button","btn","Next project");
-    nx.addEventListener("click",function(){openPid=projects[i+1].id;render();window.scrollTo({top:0,behavior:"smooth"});});
-    nav.appendChild(nx);}
+  var nav=el("div","row"),pr=myProgress();
+  if(pr.complete)nav.appendChild(btn("See my summary","pri",function(){judgeTab="summary";openPid=null;render();window.scrollTo(0,0);}));
+  if(i<projects.length-1){
+    nav.appendChild(btn("Next project","",function(){openPid=projects[i+1].id;render();window.scrollTo({top:0,behavior:"smooth"});}));
+  } else if(!pr.complete){
+    var gap=projects.filter(function(x){return x.id!==p.id&&!isComplete(entryOf(myScores,x.id));})[0];
+    if(gap)nav.appendChild(btn("Next unscored: "+(gap.title||"Untitled"),"",function(){openPid=gap.id;render();window.scrollTo({top:0,behavior:"smooth"});}));
+  }
   var cl=el("button","btn sm","Collapse");cl.addEventListener("click",function(){openPid=null;render();});
   nav.appendChild(cl);body.appendChild(nav);
   card.appendChild(body);return card;
 }
 
-function resultsBlock(){
-  var c=el("div","card pad stack");c.appendChild(el("h2",null,"Final results"));
-  var rows=[];
-  rpcResultsCache.forEach(function(r){rows.push(r)});
-  if(!rows.length){c.appendChild(el("p","small muted","Loading the standings."));loadPublished();return c;}
-  var tw=el("div","tblwrap"),t=el("table"),th=el("thead"),tr=el("tr");
-  [["#","rank"],["Project","nm"],["Team","nm"],["Total","num"]].forEach(function(h){tr.appendChild(el("th",h[1],h[0]));});
-  th.appendChild(tr);t.appendChild(th);var tb=el("tbody");
-  rows.forEach(function(r,i){var x=el("tr");
-    x.appendChild(el("td","rank num",String(i+1)));
-    x.appendChild(el("td","nm",r.title));x.appendChild(el("td","nm",r.team||""));
-    x.appendChild(el("td","num",String(r.total)));tb.appendChild(x);});
-  t.appendChild(tb);tw.appendChild(t);c.appendChild(tw);return c;
-}
-var rpcResultsCache=[],resultsLoading=false;
+/* ---------- published standings (what judges see once the host reveals) ---------- */
+var rpcResultsCache=[],resultsLoading=false,resultsLoaded=false;
 function loadPublished(){
   if(resultsLoading)return;resultsLoading=true;
   rpc("jp_results",{p_code:lsGet(LS.code)}).then(function(res){
     resultsLoading=false;
-    if(res&&res.ok&&res.rows&&res.rows.length){rpcResultsCache=res.rows;render();}
+    if(!res||!res.ok)return;
+    var rows=res.rows||[],s=sig(rows);
+    if(s!==resultsSig||!resultsLoaded){resultsSig=s;rpcResultsCache=rows;resultsLoaded=true;if(mode==="judge")renderBg();}
   }).catch(function(){resultsLoading=false;});
+}
+/* Ranked by average across the judges who scored a project in full, the same
+   rule as the host's standings, so a skipped scorecard does not sink a team. */
+function publishedRows(){
+  var rows=rpcResultsCache.map(function(r){var n=+r.count||0,t=+r.total||0;
+    return{title:r.title||"Untitled",team:r.team||"",total:t,count:n,avg:n?t/n:0};});
+  rows.sort(function(a,b){return (b.count>0)-(a.count>0)||b.avg-a.avg||b.total-a.total;});
+  assignRanks(rows,function(a,b){return Math.abs(a.avg-b.avg)<1e-9;},function(r){return r.count>0;});
+  return rows;
+}
+function resultsCard(mine){
+  var c=el("div","card pad stack"),h=el("div","cardhead");
+  h.appendChild(flour("h2",null,"Final results",6));
+  h.appendChild(el("span","small muted","Ranked by average score, out of "+MAXTOTAL));
+  c.appendChild(h);
+  if(!resultsLoaded){c.appendChild(el("p","small muted","Loading the standings."));return c;}
+  var rows=publishedRows();
+  if(!rows.length){c.appendChild(el("p","small muted","The host has revealed the results, but no project has a full score yet."));return c;}
+  var byKey={};(mine||[]).forEach(function(m){byKey[(m.p.title||"")+"|"+(m.p.team||"")]=m;});
+  var tw=el("div","tblwrap"),t=el("table","st"),th=el("thead"),tr=el("tr");
+  tr.appendChild(el("th","num","#"));tr.appendChild(el("th",null,"Project"));
+  tr.appendChild(el("th",null,"Panel average"));tr.appendChild(el("th","num","Judges"));
+  if(mine){tr.appendChild(el("th","num youcol","Your score"));tr.appendChild(el("th","num","Your rank"));}
+  th.appendChild(tr);t.appendChild(th);
+  var tb=el("tbody");
+  rows.forEach(function(r){
+    var x=el("tr");if(r.rank===1)x.className="lead";
+    var rk=el("td","num"),rb=el("span","rk1",r.rank?String(r.rank):"–");rk.appendChild(rb);x.appendChild(rk);
+    var pj=el("td","pj");var pb=el("div","pjbtn");pb.style.cursor="default";var pt=el("div");
+    pt.appendChild(el("b",null,r.title));if(r.team)pt.appendChild(el("small",null,r.team));pb.appendChild(pt);pj.appendChild(pb);x.appendChild(pj);
+    var av=el("td");av.appendChild(r.count?barEl(r.avg,MAXTOTAL,fmt1(r.avg)):el("span","muted","–"));x.appendChild(av);
+    x.appendChild(el("td","num",String(r.count)));
+    if(mine){
+      var m=byKey[r.title+"|"+r.team];
+      x.appendChild(el("td","num youcol",m?m.total+"/"+MAXTOTAL:"–"));
+      x.appendChild(el("td","num",m&&m.rank?String(m.rank):"–"));
+    }
+    tb.appendChild(x);
+  });
+  t.appendChild(tb);tw.appendChild(t);c.appendChild(tw);
+  c.appendChild(el("p","tiny muted","Panel average is each project's total divided by the judges who scored all four criteria on it. Individual judges' scores stay private."));
+  return c;
+}
+
+/* ---------- judge summary: what a judge sees once every project is scored ---------- */
+function myRows(){
+  var projects=(panel&&panel.projects)||[];
+  var rows=projects.map(function(p,i){var e=entryOf(myScores,p.id);return{p:p,e:e,total:entryTotal(e).total,idx:i};});
+  var sorted=rows.slice().sort(function(a,b){return b.total-a.total||a.idx-b.idx;});
+  assignRanks(sorted,function(a,b){return a.total===b.total;});
+  return sorted;
+}
+function viewSummary(){
+  var ev=panel.event,projects=panel.projects||[],wrap=el("div","stack"),mine=myRows();
+  var first=String(judgeName()||"").split(/\s+/)[0];
+
+  var hero=el("div","card pad stack"),hr=el("div","hero"),ck=el("div","check");
+  ck.appendChild(checkIcon());hr.appendChild(ck);
+  var ht=el("div","grow");
+  ht.appendChild(flour("div","sec-title","Scorecard complete",10));
+  ht.appendChild(el("h2",null,(first?"Thank you, "+first+". ":"Thank you. ")+"All "+plural(projects.length,"project")+" scored."));
+  var st=el("div","savemark"+(saveErr?" bad":" ok"));st.id="saveState";st.textContent=saveLine();st.style.marginTop="6px";
+  ht.appendChild(st);hr.appendChild(ht);hero.appendChild(hr);
+  var nx=el("div","next"),nm=el("div","msg");
+  if(ev.resultsPublished){
+    nx.className="next go";
+    nm.appendChild(el("b",null,"The results are out"));
+    nm.appendChild(el("span",null,"See how the panel ranked the projects, next to your own scores."));
+  } else if(ev.scoringOpen===false){
+    nm.appendChild(el("b",null,"Scoring is closed"));
+    nm.appendChild(el("span",null,"Your scores are locked in. The host will share the results here when the panel is ready."));
+  } else {
+    nm.appendChild(el("b",null,"You can still make changes"));
+    nm.appendChild(el("span",null,"Anything you change saves straight away, until the host closes scoring. Results appear here once the host reveals them."));
+  }
+  nx.appendChild(nm);
+  if(ev.scoringOpen!==false)nx.appendChild(btn("Review my scores","",function(){judgeTab="score";render();window.scrollTo(0,0);}));
+  hero.appendChild(nx);
+  wrap.appendChild(hero);
+
+  if(ev.resultsPublished)wrap.appendChild(resultsCard(mine));
+  var ps=panelStatusCard();
+  if(ps&&!ev.resultsPublished)wrap.appendChild(ps);
+  wrap.appendChild(myRankingCard(mine));
+  var g=el("div","grid2 even");
+  g.appendChild(myAwardsCard(mine));g.appendChild(myPatternCard(mine));
+  wrap.appendChild(g);
+
+  var ac=el("div","row");
+  ac.appendChild(btn("Copy my scorecard","",function(){copyText(scorecardText(mine),"Scorecard copied. Paste it into your notes for deliberation.");}));
+  ac.appendChild(el("span","tiny muted","Plain text of your ranking, scores, nominations and notes, to bring into deliberation."));
+  wrap.appendChild(ac);
+  return wrap;
+}
+function panelStatusCard(){
+  if(!status)return null;
+  var roster=((panel.event&&panel.event.judges)||[]).map(function(j){return j.name;});
+  var st={};(status.judges||[]).forEach(function(j){st[j.name]=j;});
+  var list=roster.slice();Object.keys(st).forEach(function(n){if(list.indexOf(n)<0)list.push(n);});
+  var me=judgeName(),meDone=myProgress().complete,n=status.projects||((panel.projects||[]).length);
+  var isDone=function(nm){return nm===me?meDone:!!(st[nm]&&st[nm].done);};
+  var doneN=list.filter(isDone).length;
+  var c=el("div","card pad stack"),h=el("div","cardhead");
+  h.appendChild(flour("h3",null,"Panel progress",6));
+  h.appendChild(el("span","small muted",doneN+" of "+plural(list.length,"judge")+" finished"));
+  c.appendChild(h);
+  var pw=el("div","progwrap"),pb=el("div","progbar");pb.style.width=(list.length?Math.round(doneN/list.length*100):0)+"%";
+  pw.appendChild(pb);c.appendChild(pw);
+  var jl=el("div","jgrid");
+  list.forEach(function(nm){
+    var r=el("div","jrow");r.appendChild(el("span","nm",nm+(nm===me?" (you)":"")));
+    var s=st[nm];
+    if(isDone(nm))r.appendChild(el("span","chip done","Finished"));
+    else if(s&&s.scored>0)r.appendChild(el("span","chip warn",s.scored+" of "+n+" scored"));
+    else if(s)r.appendChild(el("span","chip warn","Started"));
+    else r.appendChild(el("span","chip","Not started"));
+    jl.appendChild(r);
+  });
+  c.appendChild(jl);
+  c.appendChild(el("p","tiny muted","You can see who has finished, never anyone's scores. This updates on its own."));
+  return c;
+}
+function myRankingCard(mine){
+  var c=el("div","card pad stack"),h=el("div","cardhead");
+  h.appendChild(flour("h3",null,"Your ranking",5));
+  h.appendChild(el("span","small muted","From your scores alone"));
+  c.appendChild(h);
+  var lg=el("div","legend");
+  lg.appendChild(el("span",null,"Squares, left to right: "+CRITERIA.map(function(x){return x.label}).join(", ")+"."));
+  var key=el("span","row");key.style.gap="3px";
+  key.appendChild(el("span",null,"1"));
+  for(var k=1;k<=5;k++){var sw=el("span","hc h"+k);sw.style.cssText="min-width:16px;height:12px;padding:0";key.appendChild(sw);}
+  key.appendChild(el("span",null,"5"));lg.appendChild(key);
+  c.appendChild(lg);
+  var list=el("div","rk");
+  mine.forEach(function(r){
+    var row=el("div","rkrow");
+    row.appendChild(el("div","rkn",String(r.rank)));
+    var t=el("div","rkt");t.appendChild(el("b",null,r.p.title||"Untitled"));
+    if(r.p.team)t.appendChild(el("small",null,r.p.team));
+    var aw=r.e.awards||[];
+    if(aw.length){var chips=el("div","awchips");aw.forEach(function(a){chips.appendChild(el("span","chip aw",a));});t.appendChild(chips);}
+    if(r.e.notes){var nt=el("div","nt");nt.textContent=r.e.notes;t.appendChild(nt);}
+    row.appendChild(t);
+    row.appendChild(barEl(r.total,MAXTOTAL,r.total+"/"+MAXTOTAL));
+    var cells=el("div","cells");
+    CRITERIA.forEach(function(cr){var v=r.e[cr.k],x=el("span",heat(v),String(v));
+      x.title=cr.label+": "+v+" of "+MAXC;x.setAttribute("aria-label",x.title);cells.appendChild(x);});
+    row.appendChild(cells);
+    list.appendChild(row);
+  });
+  c.appendChild(list);
+  var ties=mine.filter(function(r,i){return mine.some(function(o,j){return j!==i&&o.rank===r.rank;});}).length;
+  if(ties)c.appendChild(el("p","tiny muted","Projects that share a number are tied on your total. Worth deciding which you would put first before deliberation."));
+  return c;
+}
+function myAwardsCard(mine){
+  var aw=panel.event.awards||[],c=el("div","card pad stack");
+  c.appendChild(el("h3",null,"Your nominations"));
+  if(!aw.length){c.appendChild(el("p","small muted","This event has no award categories."));return c;}
+  var list=el("div"),empty=0;
+  aw.forEach(function(a){
+    var ps=mine.filter(function(r){return (r.e.awards||[]).indexOf(a)>=0;});
+    var row=el("div","awrow");row.appendChild(el("span","nm",a));
+    row.appendChild(el("span",ps.length?"":"muted",ps.length?ps.map(function(r){return r.p.title||"Untitled"}).join(", "):"No nomination"));
+    list.appendChild(row);if(!ps.length)empty++;
+  });
+  c.appendChild(list);
+  if(empty&&panel.event.scoringOpen!==false)c.appendChild(el("p","tiny muted","Nominations are optional. To add one, open My scores and tag the project."));
+  return c;
+}
+function myPatternCard(mine){
+  var c=el("div","card pad stack");c.appendChild(el("h3",null,"How you scored"));
+  var tot=mine.map(function(r){return r.total}),n=tot.length||1;
+  var avg=tot.reduce(function(a,b){return a+b},0)/n;
+  var tiles=el("div","tiles");
+  var t1=tileEl("Your average",fmt1(avg),"out of "+MAXTOTAL),t2=tileEl("Your range",tot.length?Math.min.apply(null,tot)+"–"+Math.max.apply(null,tot):"–","lowest to highest");
+  t1.style.boxShadow=t2.style.boxShadow="none";tiles.appendChild(t1);tiles.appendChild(t2);
+  c.appendChild(tiles);
+  var rows=el("div","stack");rows.style.gap="9px";
+  CRITERIA.forEach(function(cr){
+    var s=0;mine.forEach(function(r){s+=r.e[cr.k]||0;});var a=s/n;
+    var line=el("div","critrow");line.appendChild(el("span",null,cr.label));line.appendChild(barEl(a,MAXC,fmt1(a),"sm"));rows.appendChild(line);
+  });
+  c.appendChild(rows);
+  c.appendChild(el("p","tiny muted","Your average per criterion across every project, out of "+MAXC+"."));
+  return c;
+}
+function scorecardText(mine){
+  var L=[((panel.event&&panel.event.name)||"Judging")+": scorecard for "+(judgeName()||"judge"),""];
+  mine.forEach(function(r){
+    L.push(r.rank+". "+(r.p.title||"Untitled")+(r.p.team?" ("+r.p.team+")":"")+": "+r.total+"/"+MAXTOTAL);
+    L.push("   "+CRITERIA.map(function(cr){return cr.label+" "+r.e[cr.k]}).join(", "));
+    if((r.e.awards||[]).length)L.push("   Awards: "+r.e.awards.join(", "));
+    if(r.e.notes)L.push("   Notes: "+r.e.notes.replace(/\s*\n\s*/g," "));
+  });
+  return L.join("\n");
+}
+function copyText(txt,msg){
+  var fallback=function(){
+    var ta=el("textarea");ta.value=txt;ta.setAttribute("readonly","");ta.style.cssText="position:fixed;left:-9999px;top:0";
+    document.body.appendChild(ta);ta.select();
+    var ok=false;try{ok=document.execCommand("copy")}catch(e){}
+    ta.remove();toast(ok?msg:"Could not copy on this browser",!ok);
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast(msg)}).catch(fallback);
+  else fallback();
 }
 
 /* ---------- host ---------- */
@@ -595,7 +1039,7 @@ function hostCall(fn,args,after){
 function viewHost(){
   var root=el("div","stack");root.style.paddingTop="18px";
   var tabs=el("div","tabs");tabs.setAttribute("role","tablist");
-  [["results","Results"],["projects","Projects"],["judges","Judges"],["setup","Setup"]].forEach(function(t){
+  [["results","Overview"],["projects","Projects"],["judges","Judges"],["setup","Setup"]].forEach(function(t){
     var b=el("button",null,t[1]);b.type="button";b.setAttribute("role","tab");
     b.setAttribute("aria-selected",hostTab===t[0]?"true":"false");
     b.addEventListener("click",function(){hostTab=t[0];render();});tabs.appendChild(b);});
@@ -606,106 +1050,318 @@ function viewHost(){
   if(hostTab==="setup")root.appendChild(hostSetup());
   return root;
 }
-function buildRows(){
-  var projects=hostData.projects||[],scores=(hostData.scores||[]).filter(function(s){return s.judgeName;});
+/* Everything the overview needs, worked out once per render. Standings count
+   every scorecard; progress is per judge name, so a judge who opened the page
+   in two browsers still shows as one person. */
+function hostAgg(){
+  var projects=hostData.projects||[],roster=hostData.event.judges||[];
+  var scores=(hostData.scores||[]).filter(function(s){return s.judgeName;});
   scores.sort(function(a,b){return String(a.judgeName).localeCompare(String(b.judgeName))});
-  var rows=projects.map(function(p){
-    var per=[],sum=0,cnt=0,awards={},notes=[],crit={};
+  var allTotals=[];
+  var rows=projects.map(function(p,idx){
+    var per=[],sum=0,cnt=0,awards={},crit={},tots=[];
     CRITERIA.forEach(function(c){crit[c.k]={sum:0,n:0}});
-    scores.forEach(function(j){
-      var e=entryOf(j,p.id),t=entryTotal(e);
-      per.push({judge:j.judgeName,total:t.filled?t.total:null,filled:t.filled,entry:e});
-      if(t.filled===CRITERIA.length){sum+=t.total;cnt++;}
-      CRITERIA.forEach(function(c){if(typeof e[c.k]==="number"){crit[c.k].sum+=e[c.k];crit[c.k].n++;}});
+    scores.forEach(function(s){
+      var e=entryOf(s,p.id),t=entryTotal(e);
+      per.push({judge:s.judgeName,token:s.token,total:t.total,filled:t.filled,entry:e});
+      if(t.filled===CRITERIA.length){
+        sum+=t.total;cnt++;tots.push(t.total);allTotals.push(t.total);
+        CRITERIA.forEach(function(c){crit[c.k].sum+=e[c.k];crit[c.k].n++;});
+      }
       (e.awards||[]).forEach(function(a){awards[a]=(awards[a]||0)+1});
-      if(e.notes)notes.push({judge:j.judgeName,text:e.notes});
     });
-    return {p:p,per:per,total:sum,count:cnt,avg:cnt?sum/cnt:0,awards:awards,notes:notes,crit:crit};
+    var lo=tots.length?Math.min.apply(null,tots):null,hi=tots.length?Math.max.apply(null,tots):null;
+    return {p:p,idx:idx,per:per,total:sum,count:cnt,avg:cnt?sum/cnt:0,crit:crit,awards:awards,lo:lo,hi:hi,spread:tots.length>1?hi-lo:0};
   });
-  var sorted=rows.slice().sort(function(a,b){return (b.total-a.total)||(b.avg-a.avg)});
-  sorted.forEach(function(r,i){r.rank=(i>0&&sorted[i-1].total===r.total)?sorted[i-1].rank:(i+1)});
-  return {rows:rows,sorted:sorted,judges:scores};
+  var sorted=rows.slice().sort(function(a,b){return (b.count>0)-(a.count>0)||b.avg-a.avg||b.total-a.total||a.idx-b.idx;});
+  assignRanks(sorted,function(a,b){return Math.abs(a.avg-b.avg)<1e-9;},function(r){return r.count>0;});
+  var nms=roster.map(function(j){return j.name});
+  scores.forEach(function(s){if(nms.indexOf(s.judgeName)<0)nms.push(s.judgeName);});
+  var judges=nms.map(function(n){
+    var cards=scores.filter(function(s){return s.judgeName===n;});
+    var cells=projects.map(function(p){
+      var best={filled:0,total:0};
+      cards.forEach(function(s){var t=entryTotal(entryOf(s,p.id));if(t.filled>best.filled||(t.filled===best.filled&&t.total>best.total))best=t;});
+      return best;});
+    var full=cells.filter(function(c){return c.filled===CRITERIA.length});
+    var last=0;cards.forEach(function(s){var t=Date.parse(s.updatedAt)||0;if(t>last)last=t;});
+    return {name:n,onPanel:roster.some(function(j){return j.name===n}),cards:cards.length,cells:cells,done:full.length,
+      finished:projects.length>0&&full.length===projects.length,
+      avgGiven:full.length?full.reduce(function(s,c){return s+c.total},0)/full.length:null,last:last};
+  });
+  var onPanel=judges.filter(function(j){return j.onPanel});
+  var cellsDone=0;onPanel.forEach(function(j){cellsDone+=j.done});
+  var lastJ=null;judges.forEach(function(j){if(j.last&&(!lastJ||j.last>lastJ.last))lastJ=j;});
+  return {projects:projects,roster:roster,scores:scores,rows:rows,sorted:sorted,judges:judges,panelJudges:onPanel,
+    finished:onPanel.filter(function(j){return j.finished}).length,
+    waiting:onPanel.filter(function(j){return !j.finished}).map(function(j){return j.name}),
+    cellsDone:cellsDone,cellsAll:onPanel.length*projects.length,lastJ:lastJ,
+    allAvg:allTotals.length?allTotals.reduce(function(s,v){return s+v},0)/allTotals.length:null};
+}
+function hostPhase(a){
+  var ev=hostData.event;
+  if(!a.projects.length||!a.roster.length)return "setup";
+  if(ev.resultsPublished)return "revealed";
+  if(ev.scoringOpen===false)return "locked";
+  return "scoring";
+}
+function setEvent(patch,msg,ask){
+  if(ask&&!confirm(ask))return;
+  hostCall("jp_host_event",{p_patch:patch},function(){toast(msg)});
+}
+/* The one thing the host should do next, with the button to do it. */
+function nextStep(a){
+  var ev=hostData.event,ph=hostPhase(a),box=el("div","next"),msg=el("div","msg"),acts=el("div","row");
+  var say=function(b,s){msg.appendChild(el("b",null,b));if(s)msg.appendChild(el("span",null,s));};
+  var closeAsk=a.waiting.length
+    ?"Close scoring now?\n\n"+names(a.waiting)+" "+(a.waiting.length===1?"has":"have")+" not finished. Anything they left unscored stays unscored.\n\nJudges will not be able to change scores. You can reopen it later."
+    :"Close scoring?\n\nJudges will not be able to change their scores. You can reopen it later.";
+  var close=function(){setEvent({scoringOpen:false},"Scoring closed",closeAsk);};
+  if(ph==="setup"){
+    say("Finish setting up",!a.projects.length&&!a.roster.length
+      ?"Add the teams' projects and the judging panel, then send judges the link and the event code."
+      :(!a.projects.length?"Add the teams' projects, then send judges the link and the event code."
+        :"Add the judging panel so judges can pick their name, then send them the link and the event code."));
+    if(!a.projects.length)acts.appendChild(btn("Add projects","pri",function(){hostTab="projects";editPid="new";render();}));
+    if(!a.roster.length)acts.appendChild(btn("Add judges",a.projects.length?"pri":"",function(){hostTab="judges";render();}));
+  } else if(ph==="scoring"){
+    if(!a.waiting.length){
+      box.className="next go";
+      say("Every judge has finished","Close scoring to lock the scores in, then check the standings before you reveal them.");
+      acts.appendChild(btn("Close scoring","pri",close));
+    } else {
+      say("Judging in progress: "+a.finished+" of "+plural(a.panelJudges.length,"judge")+" finished","Waiting on "+names(a.waiting)+".");
+      acts.appendChild(btn("Close scoring now","",close));
+    }
+  } else if(ph==="locked"){
+    box.className="next go";
+    say("Scores are locked",(a.waiting.length?names(a.waiting)+" did not finish. ":"")+"Check the standings below, then reveal them to the judges when you are ready.");
+    acts.appendChild(btn("Show results to judges","pri",function(){setEvent({resultsPublished:true},"Judges can now see the results",
+      "Show the standings to every judge?\n\nThey will see each project's rank and panel average, not anyone's individual scores.");}));
+    acts.appendChild(btn("Reopen scoring","",function(){setEvent({scoringOpen:true},"Scoring reopened","Reopen scoring? Judges will be able to change their scores again.");}));
+  } else {
+    if(ev.scoringOpen!==false){
+      box.className="next go";
+      say("Results are showing while scoring is still open","Judges can still change scores, so the standings they see can move. Close scoring to lock them.");
+      acts.appendChild(btn("Close scoring","pri",close));
+    } else say("Results are showing to judges","They see each project's rank and panel average. Individual scores stay private.");
+    acts.appendChild(btn("Hide results","",function(){setEvent({resultsPublished:false},"Results hidden from judges");}));
+  }
+  box.appendChild(msg);box.appendChild(acts);return box;
+}
+function tileEl(label,big,sub,opts){
+  opts=opts||{};
+  var d=el("div","tile");d.appendChild(el("span",null,label));
+  var b=el("b",opts.text?"txt":null,big);if(opts.ago)b.setAttribute("data-ago",String(opts.ago));if(opts.title)b.title=opts.title;
+  d.appendChild(b);if(sub)d.appendChild(el("small",null,sub));return d;
 }
 function hostResults(){
-  var wrap=el("div","stack"),agg=buildRows(),rows=agg.sorted,judges=agg.judges;
-  var roster=(hostData.event.judges)||[],expected=roster.length||judges.length;
-  var projects=hostData.projects||[],cells=projects.length*(expected||1),filled=0;
-  rows.forEach(function(r){r.per.forEach(function(x){if(x.filled===CRITERIA.length)filled++})});
-  var tiles=el("div","tiles");
-  [[projects.length,"Projects"],[roster.length,"On the panel"],[judges.length,"Started scoring"],
-   [(cells?Math.round(filled/cells*100):0)+"%","Complete"]].forEach(function(t){
-    var d=el("div","tile");d.appendChild(el("b",null,String(t[0])));d.appendChild(el("span",null,t[1]));tiles.appendChild(d);});
-  wrap.appendChild(tiles);
-  var bar=el("div","row"),open=hostData.event.scoringOpen!==false;
-  var tg=el("button","btn",open?"Close scoring":"Reopen scoring");
-  tg.addEventListener("click",function(){hostCall("jp_host_event",{p_patch:{scoringOpen:!open}},function(){toast(open?"Scoring closed":"Scoring reopened")})});
-  bar.appendChild(tg);
-  var pubd=!!hostData.event.resultsPublished;
-  var pb=el("button","btn pri",pubd?"Hide results from judges":"Show results to judges");
-  pb.addEventListener("click",function(){hostCall("jp_host_event",{p_patch:{resultsPublished:!pubd}},function(){toast(pubd?"Hidden":"Judges can now see the results")})});
-  bar.appendChild(pb);
-  var ex=el("button","btn","Export CSV");ex.addEventListener("click",function(){exportCSV(rows,judges)});
-  bar.appendChild(ex);
-  var rf=el("button","btn sm","Refresh");rf.addEventListener("click",function(){loadHost(hcode()).then(function(){toast("Refreshed")})});
-  bar.appendChild(rf);
-  wrap.appendChild(bar);
-  if(!projects.length){var e=el("div","card pad");e.textContent="Add projects first and the standings build themselves as judges score.";wrap.appendChild(e);return wrap;}
-  var tw=el("div","tblwrap"),tb=el("table"),thead=el("thead"),trh=el("tr");
-  [["#","rank"],["Project","nm"],["Team","nm"]].forEach(function(h){trh.appendChild(el("th",h[1],h[0]))});
-  judges.forEach(function(j){trh.appendChild(el("th","num",j.judgeName))});
-  ["Total","Avg","Judges"].forEach(function(h){trh.appendChild(el("th","num",h))});
-  thead.appendChild(trh);tb.appendChild(thead);
-  var tbody=el("tbody");
-  rows.forEach(function(r){
-    var tr=el("tr");
-    tr.appendChild(el("td","rank num",String(r.rank)));
-    var tdn=el("td","nm"),a=el("button",null,r.p.title||"Untitled");
-    a.style.cssText="border:0;background:transparent;padding:0;font-weight:600;text-align:left;cursor:pointer;color:var(--ink);font-family:inherit;font-size:inherit";
-    a.addEventListener("click",function(){openPid=(openPid===r.p.id?null:r.p.id);render();});
-    tdn.appendChild(a);tr.appendChild(tdn);
-    tr.appendChild(el("td","nm",r.p.team||""));
-    r.per.forEach(function(x){var td=el("td","num",x.filled?String(x.total):"–");
-      if(!x.filled)td.style.color="var(--muted)";else if(x.filled<CRITERIA.length)td.style.color="var(--warn)";
-      tr.appendChild(td);});
-    tr.appendChild(el("td","num",String(r.total)));
-    tr.appendChild(el("td","num",r.count?r.avg.toFixed(1):"–"));
-    var tdc=el("td","num",r.count+"/"+(expected||r.count));
-    if(expected&&r.count<expected)tdc.style.color="var(--warn)";
-    tr.appendChild(tdc);tbody.appendChild(tr);
-    if(openPid===r.p.id){
-      var tr2=el("tr"),td2=el("td");td2.colSpan=6+judges.length;
-      td2.style.whiteSpace="normal";td2.style.background="var(--surface-2)";
-      td2.appendChild(detailBlock(r));tr2.appendChild(td2);tbody.appendChild(tr2);}
+  var a=hostAgg(),wrap=el("div","stack"),ph=hostPhase(a);
+  var top=el("div","card pad stack"),bar=el("div","row");
+  var steps=[["setup","Set up"],["scoring","Scoring"],["locked","Locked"],["revealed","Revealed"]];
+  var at=steps.map(function(s){return s[0]}).indexOf(ph);
+  var phs=el("div","phase grow");phs.setAttribute("role","list");phs.setAttribute("aria-label","Event stage");
+  steps.forEach(function(s,i){
+    if(i)phs.appendChild(el("span","sep"));
+    var st=el("span","st"+(i<at?" done":i===at?" now":""));st.setAttribute("role","listitem");
+    st.appendChild(el("i",null,i<at?"✓":String(i+1)));st.appendChild(document.createTextNode(s[1]));
+    if(i===at)st.setAttribute("aria-current","step");
+    phs.appendChild(st);
   });
-  tb.appendChild(tbody);tw.appendChild(tb);wrap.appendChild(tw);
-  wrap.appendChild(el("p","tiny muted","Total counts only judges who finished all four criteria on that project. A dash means not scored; amber means part-scored. Click a project for the breakdown. This page refreshes itself every few seconds."));
-  var tally={};rows.forEach(function(r){for(var k in r.awards)tally[k]=(tally[k]||0)+r.awards[k]});
-  var keys=Object.keys(tally);
-  if(keys.length){
-    var ac=el("div","card pad stack");ac.appendChild(el("div","sec-title","Award nominations"));
-    var at=el("div","stack");
-    keys.sort().forEach(function(k){
-      var line=el("div","row");line.appendChild(el("b",null,k));
-      var win=rows.filter(function(r){return r.awards[k]}).sort(function(a,b){return b.awards[k]-a.awards[k]});
-      var sp=el("span","small muted",win.map(function(r){return (r.p.title||"Untitled")+" ("+r.awards[k]+")"}).join(", "));
-      sp.style.flex="1";line.appendChild(sp);at.appendChild(line);});
-    ac.appendChild(at);wrap.appendChild(ac);}
+  bar.appendChild(phs);
+  var live=el("span","live");live.id="syncAgo";bar.appendChild(live);
+  bar.appendChild(btn("Refresh","sm",function(){refreshHost().then(function(){if(!syncFailed)toast("Up to date");});}));
+  bar.appendChild(btn("Export CSV","sm",function(){exportCSV(a.sorted,a.scores);}));
+  top.appendChild(bar);top.appendChild(nextStep(a));
+  wrap.appendChild(top);
+
+  var dups=a.judges.filter(function(j){return j.cards>1});
+  if(dups.length){
+    var db=el("div","banner warn row");
+    db.appendChild(el("span","grow",names(dups.map(function(j){return j.name}))+" "+(dups.length===1?"has":"have")+
+      " more than one scorecard, from different browsers. Each counts in the standings as a separate judge, so remove the extra one."));
+    db.appendChild(btn("Review under Judges","sm",function(){hostTab="judges";render();}));
+    wrap.appendChild(db);
+  }
+
+  var lead=a.sorted.filter(function(r){return r.rank===1});
+  var pct=a.cellsAll?Math.round(a.cellsDone/a.cellsAll*100):0;
+  var tiles=el("div","tiles");
+  tiles.appendChild(tileEl("Judges finished",a.finished+" / "+a.panelJudges.length,
+    a.panelJudges.length?(a.waiting.length?"Waiting on "+a.waiting.length:"Everyone is done"):"No panel yet"));
+  tiles.appendChild(tileEl("Project scores in",a.cellsDone+" / "+a.cellsAll,pct+"% of the panel's work"));
+  var leadName=lead.map(function(r){return r.p.title||"Untitled"}).join(" & ");
+  tiles.appendChild(tileEl(lead.length>1?"Tied for first":"Leading",lead.length?leadName:"–",
+    lead.length?fmt1(lead[0].avg)+" average · "+plural(lead[0].count,"judge"):"No full scores yet",{text:true,title:leadName}));
+  tiles.appendChild(tileEl("Last activity",a.lastJ?ago(a.lastJ.last):"–",a.lastJ?a.lastJ.name:"Nobody has scored yet",{text:true,ago:a.lastJ&&a.lastJ.last}));
+  wrap.appendChild(tiles);
+
+  if(!a.projects.length){
+    var e=el("div","card pad");e.textContent="Add projects and the standings build themselves as judges score.";
+    wrap.appendChild(e);return wrap;
+  }
+  wrap.appendChild(standingsCard(a));
+  wrap.appendChild(matrixCard(a));
+  wrap.appendChild(awardsCard(a));
   return wrap;
 }
-function detailBlock(r){
-  var d=el("div","stack");d.style.padding="6px 0 10px";
-  var cw=el("div","tiles");
-  CRITERIA.forEach(function(c){var o=r.crit[c.k],t=el("div","tile");
-    t.appendChild(el("b",null,o.n?(o.sum/o.n).toFixed(1):"–"));t.appendChild(el("span",null,c.label));cw.appendChild(t);});
-  d.appendChild(cw);
-  if(r.notes.length){
-    var nl=el("div","stack");nl.appendChild(el("div","sec-title","Judges' notes"));
-    r.notes.forEach(function(n){var b=el("div","card pad");b.style.boxShadow="none";
-      b.appendChild(el("div","tiny muted",n.judge));
-      var p=el("div","small");p.style.whiteSpace="pre-wrap";p.textContent=n.text;b.appendChild(p);nl.appendChild(b);});
-    d.appendChild(nl);
-  } else d.appendChild(el("p","small muted","No notes on this project yet."));
+function standingsCard(a){
+  var c=el("div","card pad stack"),h=el("div","cardhead");
+  h.appendChild(flour("h3",null,"Standings",5));
+  h.appendChild(el("span","small muted","Ranked by average judge total, out of "+MAXTOTAL+". Select a project for each judge's scores and notes."));
+  c.appendChild(h);
+  var expected=a.panelJudges.length;
+  var tw=el("div","tblwrap"),t=el("table","st"),th=el("thead"),tr=el("tr");
+  tr.appendChild(el("th","num","#"));tr.appendChild(el("th",null,"Project"));tr.appendChild(el("th",null,"Average"));
+  CRITERIA.forEach(function(cr){var x=el("th","num",cr.label.split(" /")[0]);x.title=cr.label+": panel average, of "+MAXC;tr.appendChild(x);});
+  tr.appendChild(el("th","num","Spread"));tr.appendChild(el("th","num","Judges"));
+  th.appendChild(tr);t.appendChild(th);
+  var tb=el("tbody");
+  a.sorted.forEach(function(r){
+    var x=el("tr");if(r.rank===1)x.className="lead";
+    var rk=el("td","num");rk.appendChild(el("span","rk1",r.rank?String(r.rank):"–"));x.appendChild(rk);
+    var pj=el("td","pj"),b=el("button","pjbtn");b.type="button";
+    b.setAttribute("aria-expanded",openPid===r.p.id?"true":"false");
+    var bt=el("div");bt.appendChild(el("b",null,r.p.title||"Untitled"));if(r.p.team)bt.appendChild(el("small",null,r.p.team));
+    b.appendChild(bt);var ch=el("span","chev","›");ch.setAttribute("aria-hidden","true");b.appendChild(ch);
+    b.addEventListener("click",function(){openPid=(openPid===r.p.id?null:r.p.id);render();});
+    pj.appendChild(b);x.appendChild(pj);
+    var av=el("td");av.appendChild(r.count?barEl(r.avg,MAXTOTAL,fmt1(r.avg)):el("span","small muted","No full scores yet"));x.appendChild(av);
+    CRITERIA.forEach(function(cr){
+      var o=r.crit[cr.k],td=el("td","num");
+      if(o.n){var v=o.sum/o.n,s=el("span",heat(v),fmt1(v));s.title=cr.label+": "+fmt1(v)+" of "+MAXC+" on average";td.appendChild(s);}
+      else td.appendChild(el("span","muted","–"));
+      x.appendChild(td);
+    });
+    var sp=el("td","num");
+    if(r.count>1){
+      sp.appendChild(document.createTextNode(r.lo+"–"+r.hi));
+      if(r.spread>=SPLIT){var f=el("span","split","Split");f.title="Judge totals differ by "+r.spread+" points";sp.appendChild(f);}
+    } else sp.appendChild(el("span","muted","–"));
+    x.appendChild(sp);
+    var jd=el("td","num",r.count+(expected?"/"+expected:""));
+    if(expected&&r.count<expected){jd.style.color="var(--warn)";jd.title=(expected-r.count)+" still to score in full";}
+    x.appendChild(jd);
+    tb.appendChild(x);
+    if(openPid===r.p.id){
+      var dr=el("tr"),dd=el("td","detail");dd.colSpan=5+CRITERIA.length;
+      dd.appendChild(breakdown(r,a));dr.appendChild(dd);tb.appendChild(dr);
+    }
+  });
+  t.appendChild(tb);tw.appendChild(t);c.appendChild(tw);
+  var splits=a.sorted.filter(function(r){return r.spread>=SPLIT}).map(function(r){return r.p.title||"Untitled"});
+  c.appendChild(el("p","tiny muted","Average is a project's total divided by the judges who scored all four criteria on it, so a project one judge skipped is not pulled down. "+
+    "Criterion squares run light to dark from 1 to 5. Spread runs from the lowest to the highest judge total; "+SPLIT+" points or more is marked Split"+
+    (splits.length?". "+names(splits)+(splits.length===1?" is":" are")+" a good place to start deliberation.":".")));
+  return c;
+}
+function breakdown(r,a){
+  var d=el("div","stack"),wrap=el("div","inner"),t=el("table"),th=el("thead"),tr=el("tr");
+  tr.appendChild(el("th",null,"Judge"));
+  CRITERIA.forEach(function(c){tr.appendChild(el("th","num",c.label.split(" /")[0]));});
+  tr.appendChild(el("th","num","Total"));tr.appendChild(el("th",null,"Awards"));tr.appendChild(el("th",null,"Notes"));
+  th.appendChild(tr);t.appendChild(th);
+  var tb=el("tbody"),seen={};
+  r.per.forEach(function(x){
+    seen[x.judge]=1;
+    var row=el("tr");row.appendChild(el("td",null,x.judge));
+    CRITERIA.forEach(function(c){var v=x.entry[c.k],td=el("td","num");
+      td.appendChild(typeof v==="number"?el("span",heat(v),String(v)):el("span","muted","–"));row.appendChild(td);});
+    var tt=el("td","num");
+    if(x.filled===CRITERIA.length)tt.appendChild(el("b",null,x.total+"/"+MAXTOTAL));
+    else if(x.filled){var pp=el("span","sc part",x.filled+"/"+CRITERIA.length);pp.title="Part-scored, so not in the average yet";tt.appendChild(pp);}
+    else tt.appendChild(el("span","muted","Not scored"));
+    row.appendChild(tt);
+    var aw=el("td");aw.style.whiteSpace="normal";
+    (x.entry.awards||[]).forEach(function(n){var ch=el("span","chip aw",n);ch.style.margin="0 4px 4px 0";aw.appendChild(ch);});
+    row.appendChild(aw);
+    row.appendChild(el("td","nt",x.entry.notes||""));
+    tb.appendChild(row);
+  });
+  a.panelJudges.forEach(function(j){
+    if(seen[j.name])return;
+    var row=el("tr");row.appendChild(el("td",null,j.name));
+    var td=el("td","muted","Has not opened the panel yet");td.colSpan=CRITERIA.length+3;row.appendChild(td);tb.appendChild(row);
+  });
+  t.appendChild(tb);wrap.appendChild(t);d.appendChild(wrap);
   return d;
+}
+function matrixCard(a){
+  var c=el("div","card pad stack"),h=el("div","cardhead");
+  h.appendChild(el("h3",null,"Who has scored what"));
+  var lg=el("div","legend");
+  lg.appendChild(el("span","sc ok","17"));lg.appendChild(el("span",null,"done (judge's total)"));
+  lg.appendChild(el("span","sc part","2/4"));lg.appendChild(el("span",null,"criteria so far"));
+  lg.appendChild(el("span","sc none","–"));lg.appendChild(el("span",null,"not started"));
+  h.appendChild(lg);c.appendChild(h);
+  if(!a.judges.length){c.appendChild(el("p","small muted","No judges yet. Add the panel under Judges."));return c;}
+  var tw=el("div","tblwrap"),t=el("table","mx"),th=el("thead"),tr=el("tr");
+  tr.appendChild(el("th","jn","Judge"));
+  a.projects.forEach(function(p,i){
+    var x=el("th");x.title=(p.title||"Untitled")+(p.team?" · "+p.team:"");
+    x.appendChild(el("span","pnum c"+(i%4),String(i+1)));x.appendChild(el("span","pt",p.title||"Untitled"));tr.appendChild(x);
+  });
+  tr.appendChild(el("th",null,"Done"));
+  var ag=el("th",null,"Avg given");ag.title="Mean total this judge gave across the projects they finished";tr.appendChild(ag);
+  tr.appendChild(el("th",null,"Last active"));
+  th.appendChild(tr);t.appendChild(th);
+  var tb=el("tbody");
+  a.judges.forEach(function(j){
+    var row=el("tr"),nm=el("td","jn");
+    nm.appendChild(el("div",null,j.name));
+    if(j.cards>1||!j.onPanel){var cw=el("div","row");cw.style.cssText="gap:4px;margin-top:4px";
+      if(j.cards>1)cw.appendChild(el("span","chip warn",j.cards+" browsers"));
+      if(!j.onPanel)cw.appendChild(el("span","chip warn","Not on the panel"));
+      nm.appendChild(cw);}
+    row.appendChild(nm);
+    j.cells.forEach(function(cl,i){
+      var td=el("td"),s;
+      if(cl.filled===CRITERIA.length)s=el("span","sc ok",String(cl.total));
+      else if(cl.filled)s=el("span","sc part",cl.filled+"/"+CRITERIA.length);
+      else s=el("span","sc none","–");
+      s.title=j.name+" · "+(a.projects[i].title||"Untitled")+": "+(cl.filled===CRITERIA.length?cl.total+" of "+MAXTOTAL:cl.filled?cl.filled+" of "+CRITERIA.length+" criteria":"not started");
+      td.appendChild(s);row.appendChild(td);
+    });
+    var dn=el("td");
+    dn.appendChild(j.finished?el("span","chip done","Finished"):el("span",j.done?"":"muted",j.done+"/"+a.projects.length));
+    row.appendChild(dn);
+    var avg=el("td","num");
+    if(j.avgGiven==null)avg.appendChild(el("span","muted","–"));
+    else{
+      avg.appendChild(document.createTextNode(fmt1(j.avgGiven)));
+      if(a.allAvg!=null&&a.judges.filter(function(x){return x.avgGiven!=null}).length>1){
+        var dlt=j.avgGiven-a.allAvg;avg.appendChild(el("span","tiny muted"," ("+(dlt>=0?"+":"−")+fmt1(Math.abs(dlt))+")"));}
+    }
+    row.appendChild(avg);
+    var la=el("td","tiny muted",j.last?ago(j.last):"–");if(j.last)la.setAttribute("data-ago",String(j.last));
+    row.appendChild(la);
+    tb.appendChild(row);
+  });
+  t.appendChild(tb);tw.appendChild(t);c.appendChild(tw);
+  c.appendChild(el("p","tiny muted","Avg given is a judge's mean total on the projects they finished, with the gap to the panel's mean in brackets. A judge far above or below marks more generously or strictly than the rest, which is worth knowing when totals are close."));
+  return c;
+}
+function awardsCard(a){
+  var aw=hostData.event.awards||[],c=el("div","card pad stack"),h=el("div","cardhead");
+  h.appendChild(el("h3",null,"Award nominations"));h.appendChild(el("span","small muted","Votes per project"));c.appendChild(h);
+  if(!aw.length){c.appendChild(el("p","small muted","No award categories. Add them under Setup."));return c;}
+  var max=Math.max(1,a.panelJudges.length),body=el("div","awgrid");
+  aw.forEach(function(name){
+    var noms=a.rows.filter(function(r){return r.awards[name]}).sort(function(x,y){return y.awards[name]-x.awards[name]||x.idx-y.idx});
+    var blk=el("div","awblock"),hd=el("div","awhead");hd.appendChild(el("b",null,name));
+    if(!noms.length)hd.appendChild(el("span","small muted","No votes yet"));
+    else if(noms.length>1&&noms[0].awards[name]===noms[1].awards[name])hd.appendChild(el("span","chip tie","Tie"));
+    blk.appendChild(hd);
+    noms.slice(0,3).forEach(function(r){
+      var ln=el("div","awline"),s=el("span",null,r.p.title||"Untitled");s.title=s.textContent;ln.appendChild(s);
+      var b=barEl(r.awards[name],max,String(r.awards[name]),"sm");b.title=plural(r.awards[name],"vote");ln.appendChild(b);
+      blk.appendChild(ln);
+    });
+    if(noms.length>3)blk.appendChild(el("span","tiny muted","and "+(noms.length-3)+" more"));
+    body.appendChild(blk);
+  });
+  c.appendChild(body);
+  return c;
 }
 /* ---------- host: projects ---------- */
 function projectForm(p){
@@ -892,12 +1548,14 @@ function cc(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
 function exportCSV(rows,judges){
   var L=[],ev=hostData.event;
   L.push([cc("SUMMARY"),cc(ev.name),cc(new Date().toISOString().slice(0,10))].join(","));L.push("");
-  L.push([cc("Rank"),cc("Project"),cc("Team")].concat(judges.map(function(j){return cc(j.judgeName)}))
-    .concat([cc("Total"),cc("Average"),cc("Judges scored")]).join(","));
+  L.push([cc("Rank (by average)"),cc("Project"),cc("Team")].concat(judges.map(function(j){return cc(j.judgeName)}))
+    .concat([cc("Average"),cc("Total"),cc("Judges scored"),cc("Lowest"),cc("Highest")])
+    .concat(CRITERIA.map(function(c){return cc(c.label+" avg")})).join(","));
   rows.forEach(function(r){
     L.push([cc(r.rank),cc(r.p.title),cc(r.p.team)]
-      .concat(r.per.map(function(x){return cc(x.filled?x.total:"")}))
-      .concat([cc(r.total),cc(r.count?r.avg.toFixed(2):""),cc(r.count)]).join(","));});
+      .concat(r.per.map(function(x){return cc(x.filled===CRITERIA.length?x.total:"")}))
+      .concat([cc(r.count?r.avg.toFixed(2):""),cc(r.total),cc(r.count),cc(r.lo),cc(r.hi)])
+      .concat(CRITERIA.map(function(c){var o=r.crit&&r.crit[c.k];return cc(o&&o.n?(o.sum/o.n).toFixed(2):"")})).join(","));});
   L.push("");L.push(cc("DETAIL BY JUDGE"));L.push("");
   L.push([cc("Project"),cc("Team"),cc("Judge")].concat(CRITERIA.map(function(c){return cc(c.label)}))
     .concat([cc("Judge total"),cc("Award nominations"),cc("Notes")]).join(","));
