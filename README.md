@@ -44,6 +44,12 @@ reveals results, the panel standings beside the judge's own scores. The page
 refreshes on its own, and a score that fails to save is kept in the browser and
 retried until it lands.
 
+Every change reaches the database within a fraction of a second, and at once if
+the page is refreshed, closed or put in the background. A refresh never loses
+progress: a change that had not been confirmed yet is sent again on reload. The
+same judge in two tabs stays in sync, and *Change judge* gives the next judge
+their own scorecard instead of reusing the previous one.
+
 ## How the data is protected
 
 The Supabase publishable key in `config.js` is meant to be in the page, and on
@@ -58,6 +64,10 @@ its own it opens nothing:
   blind judging is enforced in the database rather than hidden in the interface.
 - Results stay hidden from judges until the host publishes them.
 - `jp_panel_status` tells judges who has finished, by name and count only.
+- `jp_save_scores` accepts only whole-number scores from 1 to 5, a named judge,
+  and a browser key of 16+ characters that is never an imported scorecard's
+  key, so no one can read or overwrite another scorecard or break the results
+  (`supabase/05_validate_saves.sql`).
 
 ## Layout
 

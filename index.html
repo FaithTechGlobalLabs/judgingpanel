@@ -32,7 +32,9 @@
 html,body{margin:0;padding:0}
 body{background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--ft-font-body);-webkit-font-smoothing:antialiased}
 h1,h2,h3,h4{font-family:var(--ft-font-head);font-weight:600;margin:0;text-wrap:balance;letter-spacing:-.018em}
-.ft-flourish{font-family:var(--ft-font-accent);font-style:italic;font-weight:400}
+/* Brand accent: one letter in Avril italic. Avril's x-height is 0.40em against Noi Grotesk's 0.50em,
+   so it is drawn at 1.25em to match, in the word's own weight, without changing the line height. */
+.ft-flourish{font-family:var(--ft-font-accent);font-style:italic;font-weight:inherit;font-size:1.25em;line-height:0}
 button,input,textarea,select{font:inherit;color:inherit}
 a{color:var(--info)}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
@@ -121,7 +123,7 @@ label.fld>span{display:block;font-size:11px;font-weight:600;letter-spacing:.09em
 .ptitles{min-width:0;flex:1}
 .ptitles h3{font-size:18px;font-weight:600;line-height:1.25}
 .ptitles .team{font-size:13px;color:var(--muted);margin-top:3px}
-.pscore{font-family:var(--ft-font-head);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;flex:none;color:var(--muted)}
+.pscore{font-family:var(--ft-font-head);font-weight:600;font-size:15px;flex:none;color:var(--muted)}
 .pscore.has{color:var(--ink)}
 .pscore.full{color:var(--good)}
 .pbody{padding:0 18px 20px;display:flex;flex-direction:column;gap:17px}
@@ -293,17 +295,21 @@ var view=document.getElementById("view");
 
 /* ---------- helpers ---------- */
 function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
-function flour(t,c,s,i){var n=el(t,c);n.appendChild(document.createTextNode(s.slice(0,i)));
+var FLOUR_OK="acemnorsuvwxz";
+function flour(t,c,s,i){
+  var mid=i>0&&i<s.length-1&&/[A-Za-z]/.test(s.charAt(i-1))&&/[A-Za-z]/.test(s.charAt(i+1));
+  if(!mid||FLOUR_OK.indexOf(s.charAt(i))<0)return el(t,c,s);
+  var n=el(t,c);n.appendChild(document.createTextNode(s.slice(0,i)));
   n.appendChild(el("span","ft-flourish",s.charAt(i)));n.appendChild(document.createTextNode(s.slice(i+1)));return n;}
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
 function safeUrl(u){u=String(u||"").trim();return /^https?:\/\//i.test(u)?u:null;}
 function uuid(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
-  return "t-"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
+  return "t-"+Date.now().toString(36)+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10);}
 function entryOf(sc,pid){return (sc&&sc.entries&&sc.entries[pid])||{};}
 function entryTotal(e){var t=0,n=0;for(var i=0;i<CRITERIA.length;i++){var v=e[CRITERIA[i].k];
-  if(typeof v==="number"&&v>=1){t+=v;n++;}}return{total:t,filled:n};}
+  if(typeof v==="number"&&v>=1&&v<=MAXC&&v%1===0){t+=v;n++;}}return{total:t,filled:n};}
 function isComplete(e){return entryTotal(e).filled===CRITERIA.length;}
 function judgeName(){return (myScores&&myScores.judgeName)||lsGet(LS.judge)||null;}
 
@@ -354,12 +360,13 @@ function assignRanks(sorted,same,eligible){
 }
 
 /* ---------- supabase ---------- */
-function rpc(fn,args){
+function rpc(fn,args,opts){
   if(!CFG.url||!CFG.key)return Promise.reject(new Error("This site is not configured yet."));
   return fetch(CFG.url+"/rest/v1/rpc/"+fn,{
     method:"POST",
     headers:{"Content-Type":"application/json","apikey":CFG.key,"Authorization":"Bearer "+CFG.key},
-    body:JSON.stringify(args||{})
+    body:JSON.stringify(args||{}),
+    keepalive:!!(opts&&opts.keepalive)
   }).then(function(r){
     if(!r.ok)return r.text().then(function(){var e=new Error(fn+" failed ("+r.status+")");e.status=r.status;throw e;});
     return r.json();
@@ -381,7 +388,7 @@ function bootJudge(){
   rpc("jp_panel",{p_code:code}).then(function(res){
     if(!res||!res.ok){lsDel(LS.code);gateErr="That event code is not recognised.";mode="gate";return render();}
     return enterPanel(code,res);
-  }).catch(function(err){gateErr=err.message||"Could not reach the server.";mode="gate";render();});
+  }).catch(function(){mode="neterr";render();});
 }
 /* After the event code checks out: load my scorecard. A draft this device
    never managed to send wins over the server's older copy, and goes up now. */
@@ -390,14 +397,14 @@ function enterPanel(code,res){
   return rpc("jp_my_scores",{p_code:code,p_token:token}).then(function(ms){
     var server=(ms&&ms.scores)||null,draft=null;
     try{draft=JSON.parse(lsGet(LS.draft)||"null")}catch(e){}
-    var unsent=!!(lsGet(LS.dirty)&&draft&&draft.entries);
+    var unsent=!!(lsGet(LS.dirty)&&draft&&draft.entries&&draft.eventId===res.event.id);
     if(unsent){myScores=draft;if(!myScores.judgeName&&server)myScores.judgeName=server.judgeName;}
     else myScores=server||draft;
     if(myScores&&myScores.judgeName)lsSet(LS.judge,myScores.judgeName);
     mode=judgeName()?"judge":"name";gateErr="";
     judgeTab=myProgress().complete?"summary":"score";
     render();
-    if(unsent)doSave();
+    if(unsent){editSeq++;doSave();}
     if(res.event.resultsPublished)loadPublished();
     loadStatus().then(function(ch){if(ch&&mode==="judge")renderBg();});
     startJudgePoll();
@@ -410,7 +417,13 @@ function refreshJudge(){
   var changed=false;
   rpc("jp_panel",{p_code:code}).then(function(res){
     if(!res||!res.ok)return;
+    var wasOpen=!(panel&&panel.event&&panel.event.scoringOpen===false);
     var s=sig(res);if(s!==panelSig){panelSig=s;panel=res;changed=true;}
+    if(wasOpen&&res.event.scoringOpen===false){
+      var ae=document.activeElement;if(ae&&view.contains(ae)&&ae.blur)ae.blur();
+      if(editSeq!==savedSeq)doSave();
+    }
+    if(res.event.scoringOpen!==false&&saveErrKind==="closed")setSaveErr(false);
     if(res.event.resultsPublished)loadPublished();
     else if(rpcResultsCache.length||resultsLoaded){rpcResultsCache=[];resultsLoaded=false;resultsSig="";changed=true;}
     return loadStatus().then(function(ch){if(ch)changed=true;});
@@ -429,12 +442,16 @@ function bootHost(){
   var hc=lsGet(LS.host);
   if(!hc){mode="hostgate";return render();}
   mode="loading";render();
-  loadHost(hc).catch(function(){lsDel(LS.host);gateErr="That host code is not recognised.";mode="hostgate";render();});
+  loadHost(hc).catch(function(err){
+    if(err&&err.badCode){lsDel(LS.host);gateErr="That host code is not recognised.";mode="hostgate";}
+    else mode="neterr";
+    render();});
 }
 function loadHost(hc){
   return rpc("jp_host",{p_host_code:hc}).then(function(res){
-    if(!res||!res.ok)throw new Error("bad host code");
-    hostData=res;hostSig=sig(res);lastSync=Date.now();syncFailed=false;mode="host";render();startPoll();
+    if(!res||!res.ok){var e=new Error("bad host code");e.badCode=true;throw e;}
+    hostData=res;hostSig=sig(res);lastSync=Date.now();syncFailed=false;
+    if(isHostRoute()){mode="host";render();startPoll();}
   });
 }
 function refreshHost(){
@@ -488,6 +505,7 @@ function render(){
   else if(mode==="judge")view.appendChild(viewJudge());
   else if(mode==="hostgate")view.appendChild(viewHostGate());
   else if(mode==="host")view.appendChild(viewHost());
+  else if(mode==="neterr")view.appendChild(viewNetErr());
   if(y)window.scrollTo(0,y);
   if(mode==="host")paintSync();
   return true;
@@ -528,13 +546,20 @@ function codeCard(title,flourAt,sub,ph,onOk){
   card.appendChild(go);box.appendChild(card);setTimeout(function(){inp.focus()},50);return box;
 }
 function viewGate(){
-  return codeCard("Enter the event code",14,"The host gives this to the judging panel.","Event code",function(v,fail){
+  return codeCard("Enter the event code",12,"The host gives this to the judging panel.","Event code",function(v,fail){
     rpc("jp_panel",{p_code:v}).then(function(res){
       if(!res||!res.ok)return fail("That code is not recognised. Check it with the host.");
       lsSet(LS.code,v);
       return enterPanel(v,res);
     }).catch(function(){fail("Could not reach the server. Check your connection.");});
   });
+}
+function viewNetErr(){
+  var box=el("div","center"),card=el("div","card pad narrow stack");
+  card.appendChild(el("h2",null,"Can't reach the server"));
+  card.appendChild(el("p","small muted","Check this device's connection, then try again. Nothing you have saved is lost."));
+  card.appendChild(btn("Try again","pri",function(){mode="loading";render();boot();}));
+  box.appendChild(card);return box;
 }
 function viewHostGate(){
   return codeCard("Host dashboard",-1,"Your host code, not the judges' code.","Host code",function(v,fail){
@@ -546,7 +571,7 @@ function viewHostGate(){
 }
 function viewName(){
   var box=el("div","center"),card=el("div","card pad narrow stack");
-  card.appendChild(flour("h2",null,"Which judge are you?",9));
+  card.appendChild(flour("h2",null,"Which judge are you?",7));
   var roster=(panel&&panel.event&&panel.event.judges)||[];
   if(roster.length){
     card.appendChild(el("p","small muted","Pick your name. This device remembers it."));
@@ -568,15 +593,30 @@ function viewName(){
   card.appendChild(field("nm_in","Your name","","text","First and last name"));
   var b2=el("button","btn"+(roster.length?"":" pri"),"Use this name");
   b2.addEventListener("click",function(){
-    var v=val("nm_in");if(!v){toast("Type a name first",true);return;}
+    var v=val("nm_in").replace(/\s+/g," ");if(!v){toast("Type a name first",true);return;}
+    var hit=roster.filter(function(j){return j.name.toLowerCase()===v.toLowerCase();})[0];if(hit)v=hit.name;
     var started2=(panel&&panel.started)||[];
     if(started2.indexOf(v)>=0&&!confirm(v+" already has a scorecard started in another browser. Continuing here starts a second, blank one. Carry on?"))return;
     chooseName(v);});
   card.appendChild(b2);box.appendChild(card);return box;
 }
+/* Before this device lets go of a scorecard, make sure nothing is stranded:
+   send any pending change now, and refuse while a change cannot be sent. */
+function releaseScorecard(){
+  if(lsGet(LS.dirty)&&(retryTimer||saveErr)){
+    alert("Your last change has not reached the host yet. Wait until this page says your scores are saved, then try again.");
+    return false;
+  }
+  if(editSeq!==savedSeq&&!saveInflight&&myScores)doSave();
+  if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
+  savedSeq=editSeq;savePending=false;
+  return true;
+}
 function signOutJudge(){
+  if(!releaseScorecard())return;
   lsDel(LS.code);lsDel(LS.judge);lsDel(LS.draft);lsDel(LS.dirty);
   panel=null;myScores=null;openPid=null;gateErr="";status=null;statusSig="";judgeTab="score";
+  saveErr=false;saveMsg="";saveErrKind="";
   rpcResultsCache=[];resultsLoaded=false;resultsSig="";
   location.hash="";mode="gate";render();
 }
@@ -585,44 +625,71 @@ function signOutHost(){
   if(poller){clearInterval(poller);poller=null;}
   location.hash="";bootJudge();
 }
+var prevCard=null;
 function chooseName(n){
+  if(prevCard&&prevCard.name.toLowerCase()===String(n).toLowerCase()){
+    token=prevCard.token;lsSet(LS.token,token);prevCard=null;
+    mode="loading";render();
+    return rpc("jp_my_scores",{p_code:lsGet(LS.code),p_token:token}).then(function(ms){
+      myScores=(ms&&ms.scores)||{judgeName:n,entries:{}};lsSet(LS.judge,myScores.judgeName||n);
+      mode="judge";judgeTab=myProgress().complete?"summary":"score";render();startJudgePoll();
+    }).catch(function(){mode="neterr";render();});
+  }
   lsSet(LS.judge,n);
   myScores=myScores||{entries:{}};myScores.judgeName=n;
   mode="judge";judgeTab="score";render();saveScores();startJudgePoll();
 }
 function changeJudge(){
-  if(!confirm("Score as a different judge on this device? Scores you already saved stay with the host."))return;
-  lsDel(LS.judge);lsDel(LS.draft);lsDel(LS.dirty);myScores=null;judgeTab="score";mode="name";render();
+  if(!confirm("Score as a different judge on this device? Scores already saved for "+(judgeName()||"this judge")+" stay with the host."))return;
+  if(!releaseScorecard())return;
+  /* Saves are keyed by this browser's key, so the next judge needs a new one;
+     reusing it would overwrite the previous judge's scorecard on the server. */
+  if(judgeName())prevCard={token:token,name:judgeName()};
+  token=uuid();lsSet(LS.token,token);
+  lsDel(LS.judge);lsDel(LS.draft);lsDel(LS.dirty);myScores=null;judgeTab="score";status=null;statusSig="";
+  mode="name";render();
 }
 
 /* ---------- saving ---------- */
 /* Every edit lands in this browser first (draft + an "unsent" flag), then goes
-   to the server. A failed send retries with backoff and again when the device
-   comes back online; the flag clears only once the latest edit is confirmed. */
-var saveTimer=null,saveInflight=false,savePending=false,retryTimer=null,retryDelay=0,editSeq=0;
-function saveScores(){
+   to the database: 0.15 s after a tap, 0.7 s after typing stops. If the page is
+   hidden or closed first (refresh, tab closed, phone locked) the change is sent
+   at once with keepalive, which the browser finishes even as the page unloads.
+   A failed send retries with backoff and on reconnect; the unsent flag clears
+   only once the database has confirmed the latest edit, and a reload with the
+   flag still set re-sends the draft instead of showing the older server copy. */
+var saveTimer=null,saveInflight=false,savePending=false,retryTimer=null,retryDelay=0;
+var editSeq=0,savedSeq=0,inflightSeq=0;
+function saveScores(delay){
   editSeq++;
-  try{lsSet(LS.draft,JSON.stringify(myScores||{}));lsSet(LS.dirty,"1");}catch(e){}
+  try{lsSet(LS.draft,JSON.stringify(Object.assign({},myScores||{},{eventId:panel&&panel.event&&panel.event.id})));lsSet(LS.dirty,"1");}catch(e){}
   if(saveTimer)clearTimeout(saveTimer);
-  saveTimer=setTimeout(doSave,700);
+  saveTimer=setTimeout(doSave,delay==null?150:delay);
+  paintSave();
+}
+function saveArgs(){return{p_code:lsGet(LS.code),p_token:token,p_name:myScores.judgeName||"",p_entries:myScores.entries||{}};}
+function savedUpTo(seq){
+  if(seq>savedSeq)savedSeq=seq;
+  if(savedSeq>=editSeq){savedSeq=editSeq;lsDel(LS.dirty);}
+  lastSavedAt=Date.now();retryDelay=0;setSaveErr(false);
 }
 function doSave(){
-  saveTimer=null;
+  if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
   if(retryTimer){clearTimeout(retryTimer);retryTimer=null;}
   if(saveInflight){savePending=true;return;}
-  var code=lsGet(LS.code);if(!code||!myScores)return;
-  saveInflight=true;var seq=editSeq;
-  rpc("jp_save_scores",{p_code:code,p_token:token,p_name:myScores.judgeName||"",p_entries:myScores.entries||{}})
+  if(!lsGet(LS.code)||!myScores)return;
+  saveInflight=true;var seq=editSeq;inflightSeq=seq;
+  rpc("jp_save_scores",saveArgs())
    .then(function(res){
       saveInflight=false;
-      if(!res||!res.ok){
-        if(res&&res.reason==="closed")setSaveErr(true,"Scoring is closed, so your last change was not saved.");
-        else{setSaveErr(true,"Your last change did not save. Trying again.");scheduleRetry();}
-      } else {
-        if(seq===editSeq&&!saveTimer)lsDel(LS.dirty);
-        lastSavedAt=Date.now();retryDelay=0;setSaveErr(false);
+      if(res&&res.ok){
+        savedUpTo(seq);
         if(myProgress().complete)loadStatus().then(function(ch){if(ch&&mode==="judge")renderBg();});
-      }
+      } else if(res&&res.reason==="closed"){savePending=false;return closedWhileEditing();}
+      else if(res&&res.reason==="bad_code"){savePending=false;return codeChanged();}
+      else if(res&&/^(bad_entries|no_name|bad_token)$/.test(res.reason||"")){
+        setSaveErr(true,"The server refused your last change ("+res.reason+"). Reload the page; if it happens again, tell the host.");}
+      else{setSaveErr(true,"Your last change did not save. Trying again.");scheduleRetry();}
       if(savePending){savePending=false;doSave();}
    })
    .catch(function(){
@@ -631,22 +698,77 @@ function doSave(){
       scheduleRetry();
    });
 }
+/* The page is being hidden or unloaded: send anything newer than what is saved
+   or already on its way, now, as a request that outlives the page. */
+function flushNow(){
+  if(mode!=="judge"||!myScores||!lsGet(LS.code))return;
+  if(editSeq===savedSeq||saveInflight)return;
+  if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}
+  saveInflight=true;var seq=editSeq;inflightSeq=seq;
+  rpc("jp_save_scores",saveArgs(),{keepalive:true}).then(function(res){
+    saveInflight=false;
+    if(res&&res.ok)savedUpTo(seq);
+    else if(res&&res.reason==="closed")closedWhileEditing();
+    else scheduleRetry();
+    if(savePending){savePending=false;doSave();}
+  }).catch(function(){saveInflight=false;savePending=false;scheduleRetry();});
+}
+document.addEventListener("visibilitychange",function(){if(document.hidden)flushNow();});
+window.addEventListener("pagehide",flushNow);
+/* Scoring closed before this change reached the database, so it can never
+   count. Drop it, and show the judge exactly what the host has. */
+/* The host changed the event code: this page's code no longer works. Keep the
+   unsent draft (it is sent as soon as the judge enters the new code). */
+function codeChanged(){
+  if(retryTimer){clearTimeout(retryTimer);retryTimer=null;}
+  lsDel(LS.code);saveErr=false;saveErrKind="";
+  gateErr="The host has changed the event code. Enter the new one to carry on; your scores are kept in this browser.";
+  mode="gate";render();
+}
+function closedWhileEditing(){
+  lsDel(LS.dirty);savedSeq=editSeq;
+  if(retryTimer){clearTimeout(retryTimer);retryTimer=null;}
+  saveErrKind="closed";
+  setSaveErr(true,"Scoring closed before your last change reached the host, so that change was not saved. You are seeing the scores the host has.");
+  var code=lsGet(LS.code);
+  Promise.all([rpc("jp_my_scores",{p_code:code,p_token:token}),rpc("jp_panel",{p_code:code})]).then(function(r){
+    if(r[0]&&r[0].ok&&r[0].scores){myScores=r[0].scores;lsSet(LS.draft,JSON.stringify(Object.assign({},myScores,{eventId:panel&&panel.event&&panel.event.id})));}
+    if(r[1]&&r[1].ok){panel=r[1];panelSig=sig(r[1]);}
+    renderBg();
+  }).catch(function(){});
+}
 function scheduleRetry(){
   if(retryTimer)return;
   retryDelay=Math.min(30000,retryDelay?retryDelay*2:3000);
   retryTimer=setTimeout(function(){retryTimer=null;doSave();},retryDelay);
 }
 window.addEventListener("online",function(){if(lsGet(LS.dirty)&&mode==="judge")doSave();});
-window.addEventListener("beforeunload",function(e){if(saveTimer||saveInflight||retryTimer){e.preventDefault();e.returnValue="";}});
+/* Only warn on leaving when a send is actually failing; a routine pending save
+   is flushed by flushNow, and the draft in this browser covers the rest. */
+window.addEventListener("beforeunload",function(e){if(retryTimer){e.preventDefault();e.returnValue="";}});
+/* Same judge open in two tabs: adopt the other tab's latest draft, so neither
+   tab can send an older copy over the newer one. */
+window.addEventListener("storage",function(e){
+  if(mode==="judge"&&(e.key===LS.token||(e.key===LS.code&&!e.newValue))){location.reload();return;}
+  if(e.key!==LS.draft||!e.newValue||mode!=="judge")return;
+  try{var d=JSON.parse(e.newValue);
+    if(d&&d.entries&&d.judgeName&&d.judgeName===judgeName()){myScores=d;renderBg();}}catch(err){}
+});
 var saveMsg="";
 function saveLine(){
   if(saveErr)return saveMsg;
-  return (lastSavedAt?"All scores saved at "+clock(lastSavedAt):"All scores saved")+". Other judges cannot see them.";
+  if(editSeq!==savedSeq)return "Saving…";
+  return (lastSavedAt?"Saved at "+clock(lastSavedAt):"Your scores are saved")+". Other judges cannot see them.";
 }
+function saveCls(){return saveErr?" bad":(editSeq!==savedSeq?"":" ok");}
+function paintSave(){
+  var n=document.getElementById("saveState");if(!n)return;
+  n.className="savemark"+saveCls();n.textContent=saveLine();
+}
+var saveErrKind="";
 function setSaveErr(bad,msg){
-  var was=saveErr;saveErr=bad;saveMsg=msg||"";
-  var n=document.getElementById("saveState");
-  if(n){n.className="savemark"+(bad?" bad":" ok");n.textContent=saveLine();}
+  var was=saveErr;saveErr=bad;saveMsg=msg||"";if(!bad)saveErrKind="";
+  paintSave();
   if(was!==bad)renderBg();
 }
 function myProgress(){
@@ -661,7 +783,7 @@ function setEntry(pid,key,v,quiet){
   var e=Object.assign({},myScores.entries[pid]||{});
   if(v===null||v===""||(Array.isArray(v)&&!v.length))delete e[key];else e[key]=v;
   myScores.entries[pid]=e;myScores.judgeName=judgeName()||myScores.judgeName||"";
-  saveScores();
+  saveScores(quiet?700:150);
   if(!wasComplete&&myProgress().complete)toast("Every project is scored. Your summary is ready.");
   if(!quiet)render();
 }
@@ -690,14 +812,14 @@ function viewJudge(){
     root.appendChild(e0);root.appendChild(deviceCard(ev));return root;
   }
   var head=el("div","card pad stack"),hr=el("div","row"),ht=el("div","grow");
-  ht.appendChild(flour("div","sec-title","Your progress",8));
+  ht.appendChild(el("div","sec-title","Your progress"));
   ht.appendChild(el("div",null,pr.done+" of "+projects.length+" projects scored"));
   hr.appendChild(ht);
   hr.appendChild(el("div","pscore has",pr.sum+" of "+(projects.length*MAXTOTAL)+" pts"));
   head.appendChild(hr);
   var pw=el("div","progwrap"),pb=el("div","progbar");
   pb.style.width=(projects.length?Math.round(pr.done/projects.length*100):0)+"%";pw.appendChild(pb);head.appendChild(pw);
-  var ss=el("div","savemark"+(saveErr?" bad":" ok"));ss.id="saveState";ss.textContent=saveLine();
+  var ss=el("div","savemark"+saveCls());ss.id="saveState";ss.textContent=saveLine();
   head.appendChild(ss);
   if(pr.complete){
     var fin=el("div","next go"),fm=el("div","msg");
@@ -833,7 +955,7 @@ function publishedRows(){
 }
 function resultsCard(mine){
   var c=el("div","card pad stack"),h=el("div","cardhead");
-  h.appendChild(flour("h2",null,"Final results",6));
+  h.appendChild(flour("h2",null,"Final results",7));
   h.appendChild(el("span","small muted","Ranked by average score, out of "+MAXTOTAL));
   c.appendChild(h);
   if(!resultsLoaded){c.appendChild(el("p","small muted","Loading the standings."));return c;}
@@ -880,9 +1002,9 @@ function viewSummary(){
   var hero=el("div","card pad stack"),hr=el("div","hero"),ck=el("div","check");
   ck.appendChild(checkIcon());hr.appendChild(ck);
   var ht=el("div","grow");
-  ht.appendChild(flour("div","sec-title","Scorecard complete",10));
+  ht.appendChild(el("div","sec-title","Scorecard complete"));
   ht.appendChild(el("h2",null,(first?"Thank you, "+first+". ":"Thank you. ")+"All "+plural(projects.length,"project")+" scored."));
-  var st=el("div","savemark"+(saveErr?" bad":" ok"));st.id="saveState";st.textContent=saveLine();st.style.marginTop="6px";
+  var st=el("div","savemark"+saveCls());st.id="saveState";st.textContent=saveLine();st.style.marginTop="6px";
   ht.appendChild(st);hr.appendChild(ht);hero.appendChild(hr);
   var nx=el("div","next"),nm=el("div","msg");
   if(ev.resultsPublished){
@@ -924,7 +1046,7 @@ function panelStatusCard(){
   var isDone=function(nm){return nm===me?meDone:!!(st[nm]&&st[nm].done);};
   var doneN=list.filter(isDone).length;
   var c=el("div","card pad stack"),h=el("div","cardhead");
-  h.appendChild(flour("h3",null,"Panel progress",6));
+  h.appendChild(flour("h3",null,"Panel progress",8));
   h.appendChild(el("span","small muted",doneN+" of "+plural(list.length,"judge")+" finished"));
   c.appendChild(h);
   var pw=el("div","progwrap"),pb=el("div","progbar");pb.style.width=(list.length?Math.round(doneN/list.length*100):0)+"%";
@@ -945,7 +1067,7 @@ function panelStatusCard(){
 }
 function myRankingCard(mine){
   var c=el("div","card pad stack"),h=el("div","cardhead");
-  h.appendChild(flour("h3",null,"Your ranking",5));
+  h.appendChild(flour("h3",null,"Your ranking",6));
   h.appendChild(el("span","small muted","From your scores alone"));
   c.appendChild(h);
   var lg=el("div","legend");
@@ -1078,17 +1200,18 @@ function hostAgg(){
   });
   var sorted=rows.slice().sort(function(a,b){return (b.count>0)-(a.count>0)||b.avg-a.avg||b.total-a.total||a.idx-b.idx;});
   assignRanks(sorted,function(a,b){return Math.abs(a.avg-b.avg)<1e-9;},function(r){return r.count>0;});
-  var nms=roster.map(function(j){return j.name});
-  scores.forEach(function(s){if(nms.indexOf(s.judgeName)<0)nms.push(s.judgeName);});
+  var key=function(n){return String(n||"").trim().replace(/\s+/g," ").toLowerCase();};
+  var nms=roster.map(function(j){return j.name}),keys=nms.map(key);
+  scores.forEach(function(s){if(keys.indexOf(key(s.judgeName))<0){nms.push(s.judgeName);keys.push(key(s.judgeName));}});
   var judges=nms.map(function(n){
-    var cards=scores.filter(function(s){return s.judgeName===n;});
+    var cards=scores.filter(function(s){return key(s.judgeName)===key(n);});
     var cells=projects.map(function(p){
       var best={filled:0,total:0};
       cards.forEach(function(s){var t=entryTotal(entryOf(s,p.id));if(t.filled>best.filled||(t.filled===best.filled&&t.total>best.total))best=t;});
       return best;});
     var full=cells.filter(function(c){return c.filled===CRITERIA.length});
     var last=0;cards.forEach(function(s){var t=Date.parse(s.updatedAt)||0;if(t>last)last=t;});
-    return {name:n,onPanel:roster.some(function(j){return j.name===n}),cards:cards.length,cells:cells,done:full.length,
+    return {name:n,onPanel:roster.some(function(j){return key(j.name)===key(n)}),cards:cards.length,cells:cells,done:full.length,
       finished:projects.length>0&&full.length===projects.length,
       avgGiven:full.length?full.reduce(function(s,c){return s+c.total},0)/full.length:null,last:last};
   });
@@ -1210,7 +1333,7 @@ function hostResults(){
 }
 function standingsCard(a){
   var c=el("div","card pad stack"),h=el("div","cardhead");
-  h.appendChild(flour("h3",null,"Standings",5));
+  h.appendChild(flour("h3",null,"Standings",2));
   h.appendChild(el("span","small muted","Ranked by average judge total, out of "+MAXTOTAL+". Select a project for each judge's scores and notes."));
   c.appendChild(h);
   var expected=a.panelJudges.length;
@@ -1242,7 +1365,8 @@ function standingsCard(a){
       if(r.spread>=SPLIT){var f=el("span","split","Split");f.title="Judge totals differ by "+r.spread+" points";sp.appendChild(f);}
     } else sp.appendChild(el("span","muted","–"));
     x.appendChild(sp);
-    var jd=el("td","num",r.count+(expected?"/"+expected:""));
+    var jd=el("td","num",r.count+(expected&&r.count<=expected?"/"+expected:""));
+    if(expected&&r.count>expected)jd.title="Includes scorecards from duplicate browsers or judges not on the panel";
     if(expected&&r.count<expected){jd.style.color="var(--warn)";jd.title=(expected-r.count)+" still to score in full";}
     x.appendChild(jd);
     tb.appendChild(x);
@@ -1437,7 +1561,7 @@ function swapOrder(projects,a,b){
 function hostJudges(){
   var wrap=el("div","stack"),roster=(hostData.event.judges)||[],scores=hostData.scores||[];
   var c=el("div","card pad stack");
-  c.appendChild(flour("h3",null,"The judging panel",7));
+  c.appendChild(flour("h3",null,"The judging panel",13));
   c.appendChild(el("p","small muted","Judges pick their name from this list when they open the link."));
   var row=el("div","editrow");row.appendChild(field("j_new","Judge name","","text","First and last name"));
   var add=el("button","btn pri","Add judge");
@@ -1448,15 +1572,14 @@ function hostJudges(){
       function(){toast("Added")});});
   row.appendChild(add);c.appendChild(row);wrap.appendChild(c);
   if(!roster.length)return wrap;
-  var projects=hostData.projects||[],list=el("div","jlist");
+  var projects=hostData.projects||[],list=el("div","jlist"),agg=hostAgg();
   roster.forEach(function(j){
     var r=el("div","jrow");r.appendChild(el("span","nm",j.name));
-    var rec=scores.filter(function(s){return s.judgeName===j.name}),done=0;
-    rec.forEach(function(s){projects.forEach(function(p){if(isComplete(entryOf(s,p.id)))done++})});
-    if(!rec.length)r.appendChild(el("span","chip","Not started"));
-    else if(projects.length&&done>=projects.length)r.appendChild(el("span","chip done","All "+projects.length+" scored"));
-    else r.appendChild(el("span","chip warn",done+" of "+projects.length+" scored"));
-    if(rec.length>1)r.appendChild(el("span","chip warn",rec.length+" devices"));
+    var a=agg.judges.filter(function(x){return x.onPanel&&x.name===j.name;})[0]||{cards:0,done:0,finished:false};
+    if(!a.cards)r.appendChild(el("span","chip","Not started"));
+    else if(a.finished)r.appendChild(el("span","chip done","All "+projects.length+" scored"));
+    else r.appendChild(el("span","chip warn",a.done+" of "+projects.length+" scored"));
+    if(a.cards>1)r.appendChild(el("span","chip warn",a.cards+" browsers"));
     var rm=el("button","btn sm danger","Remove");
     rm.addEventListener("click",function(){
       if(!confirm("Remove "+j.name+" from the panel? Scores they saved stay in the results."))return;
@@ -1547,7 +1670,7 @@ function hostSetup(){
   return wrap;
 }
 /* ---------- CSV ---------- */
-function cc(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+function cc(v){var t=String(v==null?"":v);if(typeof v==="string"&&/^[=+\-@\t\r]/.test(t))t="'"+t;return '"'+t.replace(/"/g,'""')+'"';}
 function exportCSV(rows,judges){
   var L=[],ev=hostData.event;
   L.push([cc("SUMMARY"),cc(ev.name),cc(new Date().toISOString().slice(0,10))].join(","));L.push("");
