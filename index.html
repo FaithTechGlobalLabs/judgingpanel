@@ -354,17 +354,28 @@ function viewName(){
   var roster=(panel&&panel.event&&panel.event.judges)||[];
   if(roster.length){
     card.appendChild(el("p","small muted","Pick your name. This device remembers it."));
+    var started=(panel&&panel.started)||[];
     var list=el("div","jlist");
     roster.forEach(function(j){
-      var b=el("button","btn",j.name);b.style.textAlign="left";b.style.width="100%";
-      b.addEventListener("click",function(){chooseName(j.name)});list.appendChild(b);
+      var taken=started.indexOf(j.name)>=0;
+      var b=el("button","btn");b.style.cssText="text-align:left;width:100%;display:flex;align-items:center;gap:8px";
+      b.appendChild(el("span",null,j.name));
+      if(taken){var c2=el("span","chip warn","Already started");c2.style.marginLeft="auto";b.appendChild(c2);}
+      b.addEventListener("click",function(){
+        if(taken&&!confirm(j.name+" already has a scorecard, started in another browser.\n\nIf that was you, go back to that browser: your scores are safe there and carry on from where you left off.\n\nContinuing here starts a second, blank scorecard under the same name, which the host will see as a duplicate.\n\nStart a second scorecard anyway?"))return;
+        chooseName(j.name);});
+      list.appendChild(b);
     });
     card.appendChild(list);
     card.appendChild(el("p","tiny muted","Not on the list? Type your name below."));
   } else card.appendChild(el("p","small muted","The host has not added the panel yet. Type your name to start."));
   card.appendChild(field("nm_in","Your name","","text","First and last name"));
   var b2=el("button","btn"+(roster.length?"":" pri"),"Use this name");
-  b2.addEventListener("click",function(){var v=val("nm_in");if(v)chooseName(v);else toast("Type a name first",true);});
+  b2.addEventListener("click",function(){
+    var v=val("nm_in");if(!v){toast("Type a name first",true);return;}
+    var started2=(panel&&panel.started)||[];
+    if(started2.indexOf(v)>=0&&!confirm(v+" already has a scorecard started in another browser. Continuing here starts a second, blank one. Carry on?"))return;
+    chooseName(v);});
   card.appendChild(b2);box.appendChild(card);return box;
 }
 function signOutJudge(){
@@ -454,7 +465,7 @@ function viewJudge(){
 
   var foot=el("div","card pad stack");
   foot.appendChild(el("div","sec-title","This device"));
-  foot.appendChild(el("p","small muted","Signed in as "+(judgeName()||"a judge")+" for "+(ev.name||"this event")+". Your scores are saved against this device, so use the same browser each time."));
+  foot.appendChild(el("p","small muted","Signed in as "+(judgeName()||"a judge")+" for "+(ev.name||"this event")+". Your scores are stored on the server, not here. This browser just holds the key to your scorecard, so stay in this browser: a different one, or clearing your browsing data, would start you a second blank scorecard."));
   var fr=el("div","row");
   var sw=el("button","btn sm","Change judge");
   sw.addEventListener("click",function(){
