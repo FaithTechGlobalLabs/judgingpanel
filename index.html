@@ -367,6 +367,16 @@ function viewName(){
   b2.addEventListener("click",function(){var v=val("nm_in");if(v)chooseName(v);else toast("Type a name first",true);});
   card.appendChild(b2);box.appendChild(card);return box;
 }
+function signOutJudge(){
+  lsDel(LS.code);lsDel(LS.judge);lsDel(LS.draft);
+  panel=null;myScores=null;openPid=null;gateErr="";
+  location.hash="";mode="gate";render();
+}
+function signOutHost(){
+  lsDel(LS.host);hostData=null;gateErr="";
+  if(poller){clearInterval(poller);poller=null;}
+  location.hash="";bootJudge();
+}
 function chooseName(n){
   lsSet(LS.judge,n);
   myScores=myScores||{entries:{}};myScores.judgeName=n;
@@ -441,6 +451,27 @@ function viewJudge(){
   var list=el("div","plist");
   projects.forEach(function(p,i){list.appendChild(projectCard(p,i,projects));});
   root.appendChild(list);
+
+  var foot=el("div","card pad stack");
+  foot.appendChild(el("div","sec-title","This device"));
+  foot.appendChild(el("p","small muted","Signed in as "+(judgeName()||"a judge")+" for "+(ev.name||"this event")+". Your scores are saved against this device, so use the same browser each time."));
+  var fr=el("div","row");
+  var sw=el("button","btn sm","Change judge");
+  sw.addEventListener("click",function(){
+    if(!confirm("Score as a different judge on this device? Scores you already saved stay with the host."))return;
+    lsDel(LS.judge);lsDel(LS.draft);myScores=null;mode="name";render();});
+  fr.appendChild(sw);
+  var hd=el("button","btn sm","Host dashboard");
+  hd.addEventListener("click",function(){location.hash="#host";bootHost();});
+  fr.appendChild(hd);
+  var so=el("button","btn sm danger","Sign out");
+  so.addEventListener("click",function(){
+    if(!confirm("Sign out of "+(ev.name||"this event")+" on this device? You will need the event code again. Scores already saved are kept."))return;
+    signOutJudge();});
+  fr.appendChild(so);
+  foot.appendChild(fr);
+  foot.appendChild(el("p","tiny muted","The host dashboard needs its own code. It is not the code you used to get in here."));
+  root.appendChild(foot);
   return root;
 }
 
@@ -800,6 +831,16 @@ function hostSetup(){
   c.appendChild(sv);
   var link=el("p","tiny muted");link.textContent="Judges open "+location.origin+location.pathname+" and type the judges' code. Your dashboard is the same address with #host on the end. Keep that one to yourself.";
   c.appendChild(link);
+  var hr2=el("div","row");
+  var jv=el("button","btn sm","Open judge view");
+  jv.addEventListener("click",function(){location.hash="";bootJudge();});
+  hr2.appendChild(jv);
+  var ho=el("button","btn sm danger","Sign out of host");
+  ho.addEventListener("click",function(){
+    if(!confirm("Sign out of the dashboard on this device? You will need the host code again."))return;
+    signOutHost();});
+  hr2.appendChild(ho);
+  c.appendChild(hr2);
   wrap.appendChild(c);
   var a=el("div","card pad stack");a.appendChild(el("h3",null,"Award categories"));
   a.appendChild(el("p","small muted","Judges can tag a project for any of these. Empty turns nominations off."));
