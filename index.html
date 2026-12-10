@@ -392,14 +392,25 @@ function bootJudge(){
 }
 /* After the event code checks out: load my scorecard. A draft this device
    never managed to send wins over the server's older copy, and goes up now. */
+var loadSeq=0;
 function enterPanel(code,res){
+  var mine=++loadSeq;
   panel=res;panelSig=sig(res);
   return rpc("jp_my_scores",{p_code:code,p_token:token}).then(function(ms){
+    if(mine!==loadSeq)return;
     var server=(ms&&ms.scores)||null,draft=null;
     try{draft=JSON.parse(lsGet(LS.draft)||"null")}catch(e){}
-    var unsent=!!(lsGet(LS.dirty)&&draft&&draft.entries&&draft.eventId===res.event.id);
+    var draftHere=!!(draft&&draft.entries&&draft.eventId===res.event.id);
+    var unsent=!!(lsGet(LS.dirty)&&draftHere);
     if(unsent){myScores=draft;if(!myScores.judgeName&&server)myScores.judgeName=server.judgeName;}
-    else myScores=server||draft;
+    else if(server)myScores=server;
+    else{
+      /* The database has no scorecard for this browser, and nothing is waiting
+         to be sent: the host removed it (or it never existed). Start again
+         rather than showing, and later re-sending, an old copy. */
+      if(draftHere&&(draft.judgeName||Object.keys(draft.entries).length))removedNotice=true;
+      myScores=null;lsDel(LS.draft);lsDel(LS.judge);
+    }
     if(myScores&&myScores.judgeName)lsSet(LS.judge,myScores.judgeName);
     mode=judgeName()?"judge":"name";gateErr="";
     judgeTab=myProgress().complete?"summary":"score";
@@ -426,8 +437,26 @@ function refreshJudge(){
     if(res.event.scoringOpen!==false&&saveErrKind==="closed")setSaveErr(false);
     if(res.event.resultsPublished)loadPublished();
     else if(rpcResultsCache.length||resultsLoaded){rpcResultsCache=[];resultsLoaded=false;resultsSig="";changed=true;}
-    return loadStatus().then(function(ch){if(ch)changed=true;});
+    return checkMine(code).then(function(gone){if(gone)changed=false;else return loadStatus().then(function(ch){if(ch)changed=true;});});
   }).then(function(){if((changed||pendingRender)&&mode==="judge")renderBg();}).catch(function(){});
+}
+/* Is this browser's scorecard still on the server? Only asked when nothing is
+   being saved, so a first save that has not landed yet is never mistaken for
+   a removal. If the host removed it, go back to the name screen. */
+function checkMine(code){
+  var busy=function(){return saveInflight||saveTimer||retryTimer||editSeq!==savedSeq||lsGet(LS.dirty);};
+  if(!myScores||busy())return Promise.resolve(false);
+  return rpc("jp_my_scores",{p_code:code,p_token:token}).then(function(ms){
+    if(!ms||!ms.ok||ms.scores||busy()||mode!=="judge")return false;
+    scorecardRemoved();return true;
+  }).catch(function(){return false;});
+}
+var removedNotice=false;
+function scorecardRemoved(){
+  removedNotice=true;myScores=null;lsDel(LS.draft);lsDel(LS.judge);
+  openPid=null;judgeTab="score";status=null;statusSig="";
+  var ae=document.activeElement;if(ae&&view.contains(ae)&&ae.blur)ae.blur();
+  mode="name";render();
 }
 /* Who on the panel has finished (names and counts only). Optional: if the
    function is not deployed the summary simply leaves that card out. */
@@ -494,8 +523,9 @@ function render(){
      changing (e.g. #host typed in the address bar while the code box has focus). */
   var ae=document.activeElement;
   if(mode===renderedMode&&ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT")&&view.contains(ae)){pendingRender=true;return false;}
+  var newScreen=(mode!==renderedMode);
   pendingRender=false;renderedMode=mode;
-  var y=window.scrollY||0;
+  var y=newScreen?0:(window.scrollY||0);
   paintHeader();
   view.className=(mode==="host")?"wrap wide":"wrap";
   view.innerHTML="";
@@ -506,7 +536,7 @@ function render(){
   else if(mode==="hostgate")view.appendChild(viewHostGate());
   else if(mode==="host")view.appendChild(viewHost());
   else if(mode==="neterr")view.appendChild(viewNetErr());
-  if(y)window.scrollTo(0,y);
+  window.scrollTo(0,y);
   if(mode==="host")paintSync();
   return true;
 }
@@ -571,6 +601,11 @@ function viewHostGate(){
 }
 function viewName(){
   var box=el("div","center"),card=el("div","card pad narrow stack");
+  if(removedNotice){
+    var rn=el("div","banner note");
+    rn.textContent="The host removed the scores saved in this browser, so this scorecard starts again. Pick your name to begin.";
+    card.appendChild(rn);
+  }
   card.appendChild(flour("h2",null,"Which judge are you?",7));
   var roster=(panel&&panel.event&&panel.event.judges)||[];
   if(roster.length){
@@ -627,6 +662,7 @@ function signOutHost(){
 }
 var prevCard=null;
 function chooseName(n){
+  removedNotice=false;
   if(prevCard&&prevCard.name.toLowerCase()===String(n).toLowerCase()){
     token=prevCard.token;lsSet(LS.token,token);prevCard=null;
     mode="loading";render();
@@ -1600,7 +1636,7 @@ function hostJudges(){
       if(!onPanel)r.appendChild(el("span","chip warn","Not on the panel"));
       var rm=el("button","btn sm danger","Remove");
       rm.addEventListener("click",function(){
-        if(!confirm("Remove the scores saved by \""+(s.judgeName||"this device")+"\"? This cannot be undone."))return;
+        if(!confirm("Remove the scores saved by \""+(s.judgeName||"this device")+"\"?\n\nThis cannot be undone. If that judge has the page open, it goes back to the name screen within about 20 seconds, or at once when they reload."))return;
         rm.disabled=true;
         hostCall("jp_host_remove_scores",{p_token:s.token},function(){toast("Removed")});
       });
