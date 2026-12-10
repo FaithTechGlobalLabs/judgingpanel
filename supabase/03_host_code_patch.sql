@@ -1,0 +1,2 @@
+-- Applied after 02: lets the host rotate their own host code from Setup.
+-- See the jp_host_event body in the live database for the current version.

@@ -1,0 +1,48 @@
+# FaithTech Judging Panel
+
+A judging tool for hackathons. Judges open one public link, type the event code,
+pick their name and score each project. No account and no sign-in. The host sees
+every score live behind a separate host code.
+
+Live site: https://faithtechgloballabs.github.io/judgingpanel/
+Host dashboard: the same address with `#host` on the end.
+
+## Rubric
+
+Four criteria, scored 1 to 5, 20 points per judge per project:
+
+| Criterion | Asks |
+|---|---|
+| Concept / Product | Does it address the challenge? Is it user-friendly? How far did they get during the event? |
+| Innovation | Is the approach creative? Is the need real? Built from scratch or on existing tech? |
+| Impact / Execution | How much change could it make? Is it implementable? How hard to scale? |
+| Presentation | How well did the team communicate and handle questions? |
+
+Judges can also leave private notes and nominate a project for award categories.
+
+## How the data is protected
+
+The Supabase publishable key in `config.js` is meant to be in the page, and on
+its own it opens nothing:
+
+- Every table has row level security enabled with **no policies**, so the `anon`
+  role cannot read or write any table directly. This is tested, not assumed.
+- All access runs through `SECURITY DEFINER` functions with an empty
+  `search_path`. Each one demands either the event code or the host code.
+- A judge can read back only their own row, keyed by a token their own browser
+  generated. The server will not return another judge's scores to them, so
+  blind judging is enforced in the database rather than hidden in the interface.
+- Results stay hidden from judges until the host publishes them.
+
+## Layout
+
+    index.html          the whole app, one file
+    config.js           Supabase URL and publishable key
+    fonts/              Noi Grotesk and Avril, from the FaithTech design system
+    img/                FaithTech logomark and lockup
+    supabase/           the SQL that built the backend, for reference
+
+## Running another event
+
+Add a row to `judging.events` with its own slug, name, judge code and host code,
+then add that event's projects. Everything else works unchanged.

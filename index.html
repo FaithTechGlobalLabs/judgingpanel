@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FaithTech Judging Panel</title>
+<meta name="description" content="Live judging panel for FaithTech hackathons. Judges score projects on four criteria; the host tracks results.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:'Noi Grotesk';src:url('fonts/NoiGrotesk-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Noi Grotesk';src:url('fonts/NoiGrotesk-Medium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Noi Grotesk';src:url('fonts/NoiGrotesk-Semibold.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:'Avril';src:url('fonts/Avril-Regular.woff2') format('woff2');font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:'Avril';src:url('fonts/Avril-SemiBold.woff2') format('woff2');font-weight:600;font-style:italic;font-display:swap}
+/* FaithTech brand tokens, then the roles this tool maps them to. Layout: black bar, warm grey paper, white cards. */
+:root{color-scheme:light;
+--ft-white:#FFFFFF;--ft-black:#101010;
+--ft-yellow-100:#FFF727;--ft-yellow-200:#FFD700;--ft-orange-100:#FF9900;--ft-orange-200:#FF5C22;
+--ft-green-100:#B8E386;--ft-green-200:#3DA73E;--ft-blue-100:#8ADFFF;--ft-blue-200:#109FE0;
+--ft-grey-100:#F7F0F0;--ft-grey-200:#E8E7E6;--ft-grey-300:#E6E0D8;--ft-grey-400:#CDCDCD;--ft-grey-500:#C5C4BB;
+--ft-font-head:'Noi Grotesk',system-ui,sans-serif;--ft-font-body:'Inter',system-ui,sans-serif;--ft-font-accent:'Avril',Georgia,serif;
+--paper:var(--ft-grey-100);--surface:var(--ft-white);--surface-2:var(--ft-grey-200);--ink:var(--ft-black);--muted:#6A665F;
+--line:var(--ft-grey-300);--line-strong:var(--ft-grey-400);--pri:var(--ft-black);--pri-ink:var(--ft-white);
+--good:var(--ft-green-200);--warn:#A8690B;--crit:var(--ft-orange-200);--info:#0B7FB4;--bar:var(--ft-black);--logo-filter:none;
+--shadow:0 1px 2px rgba(16,16,16,.05),0 8px 24px rgba(16,16,16,.06);--r:10px;--r-lg:16px;--r-sm:6px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:var(--ft-black);--surface:#1A1A17;--surface-2:#24241F;--ink:var(--ft-white);--muted:#9B968C;--line:#2E2E29;--line-strong:#3E3E37;--pri:var(--ft-white);--pri-ink:var(--ft-black);--good:var(--ft-green-100);--warn:var(--ft-yellow-200);--crit:var(--ft-orange-100);--info:var(--ft-blue-100);--bar:#1A1A17;--logo-filter:invert(1);--shadow:0 1px 2px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.4)}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:var(--ft-black);--surface:#1A1A17;--surface-2:#24241F;--ink:var(--ft-white);--muted:#9B968C;--line:#2E2E29;--line-strong:#3E3E37;--pri:var(--ft-white);--pri-ink:var(--ft-black);--good:var(--ft-green-100);--warn:var(--ft-yellow-200);--crit:var(--ft-orange-100);--info:var(--ft-blue-100);--bar:#1A1A17;--logo-filter:invert(1);--shadow:0 1px 2px rgba(0,0,0,.5),0 8px 24px rgba(0,0,0,.4)}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.55 var(--ft-font-body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--ft-font-head);font-weight:600;margin:0;text-wrap:balance;letter-spacing:-.018em}
+.ft-flourish{font-family:var(--ft-font-accent);font-style:italic;font-weight:400}
+button,input,textarea,select{font:inherit;color:inherit}
+a{color:var(--info)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+
+<style>
+/* shell */
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 80px}
+.wrap.wide{max-width:1200px}
+header.top{background:var(--bar);position:sticky;top:0;z-index:20}
+.top-in{max-width:1200px;margin:0 auto;padding:11px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.mark{height:26px;width:auto;flex:none;filter:invert(1)}
+.brand b{font-family:var(--ft-font-head);font-weight:500;font-size:15px;color:var(--ft-white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.who{font-size:13px;color:var(--ft-grey-500)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.pad{padding:20px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1 1 180px;min-width:0}
+.muted{color:var(--muted)}
+.small{font-size:13.5px}
+.tiny{font-size:12px}
+.sec-title{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:var(--ft-font-body)}
+/* controls */
+.btn{background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r);padding:9px 15px;font-weight:500;font-size:14px;cursor:pointer;line-height:1.2;font-family:var(--ft-font-body)}
+.btn:hover{background:var(--surface-2)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink);font-weight:600}
+.btn.pri:hover{opacity:.86;background:var(--pri)}
+.btn.danger{color:var(--crit);border-color:var(--line-strong)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{padding:6px 11px;font-size:13px}
+.btn.on-bar{background:transparent;border-color:#4A4A43;color:var(--ft-white)}
+.btn.on-bar:hover{background:#2A2A25}
+input[type=text],input[type=url],input[type=password],textarea,select{width:100%;background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--r);padding:10px 12px;font-size:15px;font-family:var(--ft-font-body)}
+textarea{resize:vertical;min-height:80px;line-height:1.5}
+label.fld{display:block}
+label.fld>span{display:block;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:var(--r-sm);padding:4px 9px;font-size:12px;font-weight:600;border:1px solid var(--line-strong);background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.chip.done{background:var(--ft-green-100);color:var(--ft-black);border-color:transparent}
+.chip.warn{background:var(--ft-yellow-100);color:var(--ft-black);border-color:transparent}
+.banner{border-radius:var(--r-lg);padding:14px 16px;font-size:14px;border:1px solid var(--line);background:var(--surface)}
+.banner.note{background:var(--ft-blue-100);border-color:transparent;color:var(--ft-black)}
+.banner.warn{background:var(--ft-yellow-100);border-color:transparent;color:var(--ft-black)}
+.banner.crit{background:var(--ft-orange-200);border-color:transparent;color:var(--ft-white)}
+.center{min-height:72vh;display:grid;place-items:center}
+.narrow{width:100%;max-width:460px}
+.gate-logo{height:72px;width:auto;align-self:center;filter:var(--logo-filter)}
+.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:12px}
+.tabs button{flex:1;background:transparent;border:0;border-radius:9px;padding:9px 10px;font-size:14px;font-weight:500;cursor:pointer;color:var(--muted);font-family:var(--ft-font-head)}
+.tabs button[aria-selected=true]{background:var(--pri);color:var(--pri-ink);font-weight:600}
+.spin{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--ink);animation:sp .8s linear infinite;margin:0 auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (max-width:520px){.top-in{padding:9px 14px;gap:8px}.brand b{font-size:14px}.who{font-size:12px}.mark{height:22px}}
+</style>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><img class="mark" src="img/faithtech-mark.png" alt="FaithTech" width="18" height="26"><b id="evName">Hackathon Judging</b></div>
+    <div class="top-right">
+      <span class="who" id="whoAmI"></span>
+      <button class="btn sm on-bar" id="viewBtn" hidden>Judge view</button>
+      <button class="btn sm on-bar" id="switchBtn" hidden>Change judge</button>
+    </div>
+  </div>
+</header>
+
+<main id="view" class="wrap"><div class="center"><div style="text-align:center"><div class="spin"></div><p class="small muted" id="bootMsg" style="margin-top:14px">Connecting</p></div></div></main>
+
+<style>
+/* project + scoring */
+.plist{display:flex;flex-direction:column;gap:12px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);overflow:hidden}
+.pcard.open{border-color:var(--ink)}
+.phead{display:flex;gap:13px;align-items:flex-start;padding:16px 18px;cursor:pointer;width:100%;background:transparent;text-align:left}
+.pnum{width:30px;height:26px;border-radius:var(--r-sm);display:grid;place-items:center;font-family:var(--ft-font-head);font-weight:600;font-size:13px;flex:none;font-variant-numeric:tabular-nums;color:var(--ft-black)}
+.pnum.c0{background:var(--ft-yellow-100)}
+.pnum.c1{background:var(--ft-green-100)}
+.pnum.c2{background:var(--ft-orange-100)}
+.pnum.c3{background:var(--ft-blue-100)}
+.ptitles{min-width:0;flex:1}
+.ptitles h3{font-size:18px;font-weight:600;line-height:1.25}
+.ptitles .team{font-size:13px;color:var(--muted);margin-top:3px}
+.pscore{font-family:var(--ft-font-head);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums;flex:none;color:var(--muted)}
+.pscore.has{color:var(--ink)}
+.pscore.full{color:var(--good)}
+.pbody{padding:0 18px 20px;display:flex;flex-direction:column;gap:17px}
+.desc{white-space:pre-wrap;font-size:14.5px;line-height:1.6;color:var(--ink)}
+.meta{display:flex;flex-direction:column;gap:7px;font-size:13.5px}
+.meta .k{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{display:inline-block;border:1px solid var(--line-strong);border-radius:var(--r);padding:8px 13px;font-size:13px;font-weight:500;text-decoration:none;background:var(--surface);color:var(--ink)}
+.links a:hover{background:var(--surface-2)}
+.crit{border-top:1px solid var(--line);padding-top:15px}
+.crit h4{font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.crit .q{font-size:12.5px;color:var(--muted);white-space:pre-line;margin:6px 0 11px;line-height:1.5}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.scale button{width:100%;height:48px;border:1px solid var(--line-strong);background:var(--surface);border-radius:var(--r);font-family:var(--ft-font-head);font-weight:600;font-size:17px;cursor:pointer;font-variant-numeric:tabular-nums;padding:0}
+.scale button:hover{border-color:var(--ink)}
+.scale button[aria-pressed=true]{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.awards{display:flex;flex-wrap:wrap;gap:7px}
+.awards button{border:1px solid var(--line-strong);background:var(--surface);border-radius:var(--r);padding:7px 13px;font-size:13px;font-weight:500;cursor:pointer}
+.awards button[aria-pressed=true]{background:var(--ft-yellow-100);border-color:transparent;color:var(--ft-black);font-weight:600}
+.savemark{font-size:12px;color:var(--muted);min-height:16px}
+.savemark.ok{color:var(--good)}
+.savemark.bad{color:var(--crit)}
+.progwrap{height:7px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.progbar{height:100%;background:var(--ink);width:0;transition:width .25s}
+/* tables */
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--surface-2);position:sticky;top:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:0}
+td.nm{white-space:normal;min-width:190px}
+.rank{font-family:var(--ft-font-head);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:15px 17px}
+.tile b{display:block;font-family:var(--ft-font-head);font-size:28px;font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.tile span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.09em;font-weight:600}
+.editrow{display:grid;gap:10px;grid-template-columns:1fr auto;align-items:end}
+.jlist{display:flex;flex-direction:column;gap:8px}
+.jrow{display:flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);flex-wrap:wrap}
+.jrow .nm{font-weight:500;flex:1;min-width:120px}
+@media (max-width:560px){.editrow{grid-template-columns:1fr}.scale button{height:52px}}
+</style>
+
+<script>
+"use strict";
+(function(){
+const CRITERIA=[
+ {k:"concept",label:"Concept / Product",q:"Does the product address the challenge?\nHow user-friendly is the approach?\nHow much progress did they make during the event?"},
+ {k:"innovation",label:"Innovation",q:"Does the project portray a creative approach to the issue?\nDoes the project address an actual need?\nDid they start from scratch or build on existing technology?"},
+ {k:"impact",label:"Impact / Execution",q:"How much impact (quality and quantity) could the solution have?\nCould it produce a big change or a little change to the problem it addresses?\nIs this solution implementable?\nHow hard would it be to scale?"},
+ {k:"presentation",label:"Presentation",q:"How well did the team communicate with each other and the audience?\nHow well did they respond to questions from judges?"}
+];
+const MAXC=5, MAXTOTAL=CRITERIA.length*MAXC;
+const LS={code:"jp.code",host:"jp.host",token:"jp.token",judge:"jp.judge",draft:"jp.draft"};
+var CFG=window.JP_CONFIG||{};
+
+var token=null,panel=null,myScores=null,hostData=null;
+var mode="boot",openPid=null,hostTab="results",editPid=null;
+var gateErr="",saveErr=false,poller=null;
+var view=document.getElementById("view");
+
+/* ---------- helpers ---------- */
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
+function flour(t,c,s,i){var n=el(t,c);n.appendChild(document.createTextNode(s.slice(0,i)));
+  n.appendChild(el("span","ft-flourish",s.charAt(i)));n.appendChild(document.createTextNode(s.slice(i+1)));return n;}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function safeUrl(u){u=String(u||"").trim();return /^https?:\/\//i.test(u)?u:null;}
+function uuid(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();
+  return "t-"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
+function entryOf(sc,pid){return (sc&&sc.entries&&sc.entries[pid])||{};}
+function entryTotal(e){var t=0,n=0;for(var i=0;i<CRITERIA.length;i++){var v=e[CRITERIA[i].k];
+  if(typeof v==="number"&&v>=1){t+=v;n++;}}return{total:t,filled:n};}
+function isComplete(e){return entryTotal(e).filled===CRITERIA.length;}
+function judgeName(){return (myScores&&myScores.judgeName)||lsGet(LS.judge)||null;}
+
+var toastEl=null;
+function toast(m,bad){
+  if(!toastEl){toastEl=el("div");toastEl.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:99;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:var(--shadow);max-width:90vw;text-align:center";document.body.appendChild(toastEl);}
+  toastEl.style.background=bad?"var(--crit)":"var(--pri)";toastEl.style.color=bad?"#fff":"var(--pri-ink)";
+  toastEl.textContent=m;toastEl.hidden=false;clearTimeout(toastEl._t);
+  toastEl._t=setTimeout(function(){toastEl.hidden=true},2800);
+}
+function field(id,label,v,type,ph){
+  var l=el("label","fld");l.htmlFor=id;l.appendChild(el("span",null,label));
+  var i=(type==="area")?el("textarea"):el("input");if(type!=="area")i.type=type||"text";
+  i.id=id;i.value=v||"";if(ph)i.placeholder=ph;l.appendChild(i);return l;
+}
+function val(id){var n=document.getElementById(id);return n?n.value.trim():"";}
+
+/* ---------- supabase ---------- */
+function rpc(fn,args){
+  if(!CFG.url||!CFG.key)return Promise.reject(new Error("This site is not configured yet."));
+  return fetch(CFG.url+"/rest/v1/rpc/"+fn,{
+    method:"POST",
+    headers:{"Content-Type":"application/json","apikey":CFG.key,"Authorization":"Bearer "+CFG.key},
+    body:JSON.stringify(args||{})
+  }).then(function(r){
+    if(!r.ok)return r.text().then(function(t){throw new Error(fn+" failed ("+r.status+")")});
+    return r.json();
+  });
+}
+
+/* ---------- boot ---------- */
+token=lsGet(LS.token);if(!token){token=uuid();lsSet(LS.token,token);}
+function isHostRoute(){return (location.hash||"").toLowerCase().indexOf("host")>=0;}
+
+function boot(){
+  if(isHostRoute())return bootHost();
+  return bootJudge();
+}
+function bootJudge(){
+  var code=lsGet(LS.code);
+  if(!code){mode="gate";return render();}
+  mode="loading";render();
+  rpc("jp_panel",{p_code:code}).then(function(res){
+    if(!res||!res.ok){lsDel(LS.code);gateErr="That event code is not recognised.";mode="gate";return render();}
+    panel=res;
+    return rpc("jp_my_scores",{p_code:code,p_token:token}).then(function(ms){
+      myScores=(ms&&ms.scores)||null;
+      if(myScores&&myScores.judgeName)lsSet(LS.judge,myScores.judgeName);
+      if(!myScores){var d=lsGet(LS.draft);if(d){try{myScores=JSON.parse(d)}catch(e){}}}
+      mode=judgeName()?"judge":"name";render();
+    });
+  }).catch(function(err){gateErr=err.message||"Could not reach the server.";mode="gate";render();});
+}
+function bootHost(){
+  var hc=lsGet(LS.host);
+  if(!hc){mode="hostgate";return render();}
+  mode="loading";render();
+  loadHost(hc).catch(function(){lsDel(LS.host);gateErr="That host code is not recognised.";mode="hostgate";render();});
+}
+function loadHost(hc){
+  return rpc("jp_host",{p_host_code:hc}).then(function(res){
+    if(!res||!res.ok)throw new Error("bad host code");
+    hostData=res;mode="host";render();startPoll();
+  });
+}
+function startPoll(){
+  if(poller)return;
+  poller=setInterval(function(){
+    if(mode!=="host"||document.hidden)return;
+    var hc=lsGet(LS.host);if(!hc)return;
+    rpc("jp_host",{p_host_code:hc}).then(function(res){
+      if(res&&res.ok){hostData=res;if(mode==="host")render();}
+    }).catch(function(){});
+  },12000);
+}
+
+/* ---------- render ---------- */
+function render(){
+  var ae=document.activeElement;
+  if(ae&&(ae.tagName==="TEXTAREA"||ae.tagName==="INPUT")&&view.contains(ae))return;
+  var y=window.scrollY||0;
+  paintHeader();
+  view.className=(mode==="host")?"wrap wide":"wrap";
+  view.innerHTML="";
+  if(mode==="loading")view.appendChild(spinner());
+  else if(mode==="gate")view.appendChild(viewGate());
+  else if(mode==="name")view.appendChild(viewName());
+  else if(mode==="judge")view.appendChild(viewJudge());
+  else if(mode==="hostgate")view.appendChild(viewHostGate());
+  else if(mode==="host")view.appendChild(viewHost());
+  if(y)window.scrollTo(0,y);
+}
+function spinner(){var b=el("div","center"),i=el("div");i.style.textAlign="center";
+  i.appendChild(el("div","spin"));i.appendChild(el("p","small muted","Loading"));b.appendChild(i);return b;}
+function paintHeader(){
+  var ev=(panel&&panel.event)||(hostData&&hostData.event)||null;
+  document.getElementById("evName").textContent=(ev&&ev.name)||"FaithTech Judging";
+  var w=document.getElementById("whoAmI"),sb=document.getElementById("switchBtn"),vb=document.getElementById("viewBtn");
+  if(mode==="host"){w.textContent="Host view";sb.hidden=true;vb.hidden=false;vb.textContent="Judge view";}
+  else if(mode==="judge"&&judgeName()){w.textContent="Judging as "+judgeName();sb.hidden=false;
+    vb.hidden=!lsGet(LS.host);vb.textContent="Host view";}
+  else{w.textContent="";sb.hidden=true;vb.hidden=!lsGet(LS.host);vb.textContent="Host view";}
+}
+document.getElementById("viewBtn").addEventListener("click",function(){
+  if(mode==="host"){location.hash="";bootJudge();}
+  else{location.hash="#host";bootHost();}
+});
+document.getElementById("switchBtn").addEventListener("click",function(){
+  if(!confirm("Score as a different judge on this device? Scores you already saved stay with the host."))return;
+  lsDel(LS.judge);lsDel(LS.draft);myScores=null;mode="name";render();
+});
+window.addEventListener("hashchange",function(){isHostRoute()?bootHost():bootJudge();});
+
+/* ---------- gates ---------- */
+function codeCard(title,flourAt,sub,ph,onOk){
+  var box=el("div","center"),card=el("div","card pad narrow stack");
+  var lg=el("img","gate-logo");lg.src="img/faithtech-lockup.png";lg.alt="FaithTech";lg.width=61;lg.height=72;
+  card.appendChild(lg);
+  card.appendChild(flourAt>=0?flour("h2",null,title,flourAt):el("h2",null,title));
+  card.appendChild(el("p","small muted",sub));
+  var inp=el("input");inp.type="text";inp.id="codeIn";inp.placeholder=ph;inp.autocapitalize="characters";
+  card.appendChild(inp);
+  var err=el("p","small");err.style.color="var(--crit)";err.style.minHeight="18px";err.textContent=gateErr;card.appendChild(err);
+  var go=el("button","btn pri","Continue");
+  var submit=function(){var v=inp.value.trim();if(!v){err.textContent="Type the code first.";return;}
+    go.disabled=true;go.textContent="Checking";gateErr="";onOk(v,function(msg){go.disabled=false;go.textContent="Continue";err.textContent=msg;});};
+  go.addEventListener("click",submit);
+  inp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();submit();}});
+  card.appendChild(go);box.appendChild(card);setTimeout(function(){inp.focus()},50);return box;
+}
+function viewGate(){
+  return codeCard("Enter the event code",14,"The host gives this to the judging panel.","Event code",function(v,fail){
+    rpc("jp_panel",{p_code:v}).then(function(res){
+      if(!res||!res.ok)return fail("That code is not recognised. Check it with the host.");
+      lsSet(LS.code,v);panel=res;
+      return rpc("jp_my_scores",{p_code:v,p_token:token}).then(function(ms){
+        myScores=(ms&&ms.scores)||null;
+        if(myScores&&myScores.judgeName)lsSet(LS.judge,myScores.judgeName);
+        mode=judgeName()?"judge":"name";gateErr="";render();
+      });
+    }).catch(function(){fail("Could not reach the server. Check your connection.");});
+  });
+}
+function viewHostGate(){
+  return codeCard("Host dashboard",-1,"Your host code, not the judges' code.","Host code",function(v,fail){
+    rpc("jp_host",{p_host_code:v}).then(function(res){
+      if(!res||!res.ok)return fail("That host code is not recognised.");
+      lsSet(LS.host,v);hostData=res;mode="host";gateErr="";render();startPoll();
+    }).catch(function(){fail("Could not reach the server.");});
+  });
+}
+function viewName(){
+  var box=el("div","center"),card=el("div","card pad narrow stack");
+  card.appendChild(flour("h2",null,"Which judge are you?",9));
+  var roster=(panel&&panel.event&&panel.event.judges)||[];
+  if(roster.length){
+    card.appendChild(el("p","small muted","Pick your name. This device remembers it."));
+    var list=el("div","jlist");
+    roster.forEach(function(j){
+      var b=el("button","btn",j.name);b.style.textAlign="left";b.style.width="100%";
+      b.addEventListener("click",function(){chooseName(j.name)});list.appendChild(b);
+    });
+    card.appendChild(list);
+    card.appendChild(el("p","tiny muted","Not on the list? Type your name below."));
+  } else card.appendChild(el("p","small muted","The host has not added the panel yet. Type your name to start."));
+  card.appendChild(field("nm_in","Your name","","text","First and last name"));
+  var b2=el("button","btn"+(roster.length?"":" pri"),"Use this name");
+  b2.addEventListener("click",function(){var v=val("nm_in");if(v)chooseName(v);else toast("Type a name first",true);});
+  card.appendChild(b2);box.appendChild(card);return box;
+}
+function chooseName(n){
+  lsSet(LS.judge,n);
+  myScores=myScores||{entries:{}};myScores.judgeName=n;
+  mode="judge";render();saveScores();
+}
+
+/* ---------- saving ---------- */
+var saveTimer=null,saveInflight=false,savePending=false;
+function saveScores(){
+  try{lsSet(LS.draft,JSON.stringify(myScores||{}))}catch(e){}
+  if(saveTimer)clearTimeout(saveTimer);
+  saveTimer=setTimeout(doSave,700);
+}
+function doSave(){
+  if(saveInflight){savePending=true;return;}
+  var code=lsGet(LS.code);if(!code||!myScores)return;
+  saveInflight=true;
+  rpc("jp_save_scores",{p_code:code,p_token:token,p_name:myScores.judgeName||"",p_entries:myScores.entries||{}})
+   .then(function(res){
+      saveInflight=false;
+      if(!res||!res.ok){
+        if(res&&res.reason==="closed"){setSaveErr(true,"Scoring is closed, so this was not saved.");}
+        else setSaveErr(true,"Your last change was not saved.");
+      } else setSaveErr(false);
+      if(savePending){savePending=false;doSave();}
+   })
+   .catch(function(){saveInflight=false;setSaveErr(true,"No connection, so your last change is only on this device.");
+      if(savePending){savePending=false;}});
+}
+var saveMsg="";
+function setSaveErr(bad,msg){
+  var was=saveErr;saveErr=bad;saveMsg=msg||"";
+  var n=document.getElementById("saveState");
+  if(n){n.className="savemark"+(bad?" bad":" ok");n.textContent=bad?saveMsg:"All scores saved";}
+  if(was!==bad)render();
+}
+function setEntry(pid,key,v,quiet){
+  myScores=myScores||{judgeName:judgeName()||"",entries:{}};
+  myScores.entries=myScores.entries||{};
+  var e=Object.assign({},myScores.entries[pid]||{});
+  if(v===null||v===""||(Array.isArray(v)&&!v.length))delete e[key];else e[key]=v;
+  myScores.entries[pid]=e;myScores.judgeName=judgeName()||myScores.judgeName||"";
+  saveScores();
+  if(!quiet)render();
+}
+
+/* ---------- judge view ---------- */
+function viewJudge(){
+  var root=el("div","stack");root.style.paddingTop="18px";
+  var ev=panel.event,projects=panel.projects||[];
+  if(saveErr){var wf=el("div","banner crit");wf.textContent=saveMsg+" Your scores are kept on this device, so nothing is lost. They will go up as soon as the connection returns.";root.appendChild(wf);}
+  if(ev.scoringOpen===false){var cb=el("div","banner warn");cb.textContent="Scoring is closed. Your saved scores are locked in.";root.appendChild(cb);}
+  if(ev.resultsPublished)root.appendChild(resultsBlock());
+  if(!projects.length){
+    var e0=el("div","card pad stack");e0.appendChild(el("h2",null,"No projects yet"));
+    e0.appendChild(el("p","small muted","The host has not added them. Pull down to refresh once they say they are ready."));
+    root.appendChild(e0);return root;
+  }
+  var done=0,sum=0;
+  projects.forEach(function(p){var t=entryTotal(entryOf(myScores,p.id));sum+=t.total;if(t.filled===CRITERIA.length)done++;});
+  var head=el("div","card pad stack"),hr=el("div","row"),ht=el("div","grow");
+  ht.appendChild(flour("div","sec-title","Your progress",8));
+  ht.appendChild(el("div",null,done+" of "+projects.length+" projects scored"));
+  hr.appendChild(ht);
+  var tot=el("div","pscore has",sum+" of "+(projects.length*MAXTOTAL)+" pts");hr.appendChild(tot);
+  head.appendChild(hr);
+  var pw=el("div","progwrap"),pb=el("div","progbar");
+  pb.style.width=(projects.length?Math.round(done/projects.length*100):0)+"%";pw.appendChild(pb);head.appendChild(pw);
+  var ss=el("div","savemark"+(saveErr?" bad":" ok"));ss.id="saveState";
+  ss.textContent=saveErr?saveMsg:"All scores saved. Other judges cannot see them.";
+  head.appendChild(ss);root.appendChild(head);
+  var list=el("div","plist");
+  projects.forEach(function(p,i){list.appendChild(projectCard(p,i,projects));});
+  root.appendChild(list);
+  return root;
+}
+
+function projectCard(p,i,projects){
+  var e=entryOf(myScores,p.id),t=entryTotal(e),open=(openPid===p.id);
+  var card=el("div","pcard"+(open?" open":""));
+  var head=el("div","phead");head.setAttribute("role","button");head.tabIndex=0;
+  head.setAttribute("aria-expanded",open?"true":"false");
+  head.appendChild(el("span","pnum c"+(i%4),String(i+1)));
+  var tt=el("div","ptitles");tt.appendChild(el("h3",null,p.title||"Untitled project"));
+  if(p.team)tt.appendChild(el("div","team",p.team));
+  head.appendChild(tt);
+  head.appendChild(el("div","pscore"+(t.filled?(t.filled===CRITERIA.length?" full":" has"):""),
+    t.filled?(t.total+"/"+MAXTOTAL):"–"));
+  var toggle=function(){openPid=open?null:p.id;render();};
+  head.addEventListener("click",toggle);
+  head.addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();toggle();}});
+  card.appendChild(head);
+  if(!open)return card;
+
+  var body=el("div","pbody");
+  if(p.description){var d=el("div","meta");d.appendChild(el("div","k","Description"));
+    var dd=el("div","desc");dd.textContent=p.description;d.appendChild(dd);body.appendChild(d);}
+  if(p.members){var m=el("div","meta");m.appendChild(el("div","k","Team members"));
+    m.appendChild(el("div",null,p.members));body.appendChild(m);}
+  var pl=safeUrl(p.projectLink),sl=safeUrl(p.presentationLink);
+  if(pl||sl){var lw=el("div","meta");lw.appendChild(el("div","k","Links"));var lk=el("div","links");
+    if(pl){var a=el("a",null,"Open project");a.href=pl;a.target="_blank";a.rel="noopener noreferrer";lk.appendChild(a);}
+    if(sl){var b=el("a",null,"Open presentation");b.href=sl;b.target="_blank";b.rel="noopener noreferrer";lk.appendChild(b);}
+    lw.appendChild(lk);body.appendChild(lw);}
+  var locked=(panel.event.scoringOpen===false);
+  CRITERIA.forEach(function(c){
+    var w=el("div","crit"),h=el("h4");h.appendChild(el("span",null,c.label));
+    var vv=el("span","muted");vv.textContent=(typeof e[c.k]==="number"?e[c.k]+" / "+MAXC:"not scored");
+    h.appendChild(vv);w.appendChild(h);
+    var q=el("div","q");q.textContent=c.q;w.appendChild(q);
+    var sc=el("div","scale");sc.setAttribute("role","group");sc.setAttribute("aria-label",c.label+" score");
+    for(var n=1;n<=MAXC;n++){(function(n){
+      var b=el("button",null,String(n));b.type="button";
+      b.setAttribute("aria-pressed",e[c.k]===n?"true":"false");
+      b.setAttribute("aria-label",c.label+": "+n+" out of "+MAXC);
+      if(locked)b.disabled=true;
+      b.addEventListener("click",function(){setEntry(p.id,c.k,e[c.k]===n?null:n);});
+      sc.appendChild(b);})(n);}
+    w.appendChild(sc);body.appendChild(w);
+  });
+  var aw=(panel.event.awards)||[];
+  if(aw.length){
+    var ab=el("div","crit"),ah=el("h4");ah.appendChild(el("span",null,"Nominate for an award"));ab.appendChild(ah);
+    var aq=el("div","q");aq.textContent="Optional. Tag this project for any category you think it wins.";ab.appendChild(aq);
+    var ac=el("div","awards"),mine=(e.awards||[]);
+    aw.forEach(function(name){
+      var b=el("button",null,name);b.type="button";
+      b.setAttribute("aria-pressed",mine.indexOf(name)>=0?"true":"false");
+      if(locked)b.disabled=true;
+      b.addEventListener("click",function(){
+        var cur=(entryOf(myScores,p.id).awards||[]).slice();
+        var ix=cur.indexOf(name);if(ix>=0)cur.splice(ix,1);else cur.push(name);
+        setEntry(p.id,"awards",cur);});
+      ac.appendChild(b);});
+    ab.appendChild(ac);body.appendChild(ab);
+  }
+  var nw=el("div","crit"),nh=el("h4");nh.appendChild(el("span",null,"Your notes"));nw.appendChild(nh);
+  var ta=el("textarea");ta.id="notes-"+p.id;
+  ta.placeholder="What stood out, what you asked them, what you would want to see next.";
+  ta.value=e.notes||"";if(locked)ta.disabled=true;
+  ta.addEventListener("input",function(){setEntry(p.id,"notes",ta.value,true);});
+  nw.appendChild(ta);body.appendChild(nw);
+  var nav=el("div","row");
+  if(i<projects.length-1){var nx=el("button","btn","Next project");
+    nx.addEventListener("click",function(){openPid=projects[i+1].id;render();window.scrollTo({top:0,behavior:"smooth"});});
+    nav.appendChild(nx);}
+  var cl=el("button","btn sm","Collapse");cl.addEventListener("click",function(){openPid=null;render();});
+  nav.appendChild(cl);body.appendChild(nav);
+  card.appendChild(body);return card;
+}
+
+function resultsBlock(){
+  var c=el("div","card pad stack");c.appendChild(el("h2",null,"Final results"));
+  var rows=[];
+  rpcResultsCache.forEach(function(r){rows.push(r)});
+  if(!rows.length){c.appendChild(el("p","small muted","Loading the standings."));loadPublished();return c;}
+  var tw=el("div","tblwrap"),t=el("table"),th=el("thead"),tr=el("tr");
+  [["#","rank"],["Project","nm"],["Team","nm"],["Total","num"]].forEach(function(h){tr.appendChild(el("th",h[1],h[0]));});
+  th.appendChild(tr);t.appendChild(th);var tb=el("tbody");
+  rows.forEach(function(r,i){var x=el("tr");
+    x.appendChild(el("td","rank num",String(i+1)));
+    x.appendChild(el("td","nm",r.title));x.appendChild(el("td","nm",r.team||""));
+    x.appendChild(el("td","num",String(r.total)));tb.appendChild(x);});
+  t.appendChild(tb);tw.appendChild(t);c.appendChild(tw);return c;
+}
+var rpcResultsCache=[],resultsLoading=false;
+function loadPublished(){
+  if(resultsLoading)return;resultsLoading=true;
+  rpc("jp_results",{p_code:lsGet(LS.code)}).then(function(res){
+    resultsLoading=false;
+    if(res&&res.ok&&res.rows&&res.rows.length){rpcResultsCache=res.rows;render();}
+  }).catch(function(){resultsLoading=false;});
+}
+
+/* ---------- host ---------- */
+function hcode(){return lsGet(LS.host)||"";}
+function hostCall(fn,args,after){
+  args=args||{};args.p_host_code=hcode();
+  return rpc(fn,args).then(function(res){
+    if(!res||!res.ok){toast("That did not save",true);return;}
+    return loadHost(hcode()).then(function(){if(after)after(res);});
+  }).catch(function(){toast("Could not reach the server",true);});
+}
+function viewHost(){
+  var root=el("div","stack");root.style.paddingTop="18px";
+  var tabs=el("div","tabs");tabs.setAttribute("role","tablist");
+  [["results","Results"],["projects","Projects"],["judges","Judges"],["setup","Setup"]].forEach(function(t){
+    var b=el("button",null,t[1]);b.type="button";b.setAttribute("role","tab");
+    b.setAttribute("aria-selected",hostTab===t[0]?"true":"false");
+    b.addEventListener("click",function(){hostTab=t[0];render();});tabs.appendChild(b);});
+  root.appendChild(tabs);
+  if(hostTab==="results")root.appendChild(hostResults());
+  if(hostTab==="projects")root.appendChild(hostProjects());
+  if(hostTab==="judges")root.appendChild(hostJudges());
+  if(hostTab==="setup")root.appendChild(hostSetup());
+  return root;
+}
+function buildRows(){
+  var projects=hostData.projects||[],scores=(hostData.scores||[]).filter(function(s){return s.judgeName;});
+  scores.sort(function(a,b){return String(a.judgeName).localeCompare(String(b.judgeName))});
+  var rows=projects.map(function(p){
+    var per=[],sum=0,cnt=0,awards={},notes=[],crit={};
+    CRITERIA.forEach(function(c){crit[c.k]={sum:0,n:0}});
+    scores.forEach(function(j){
+      var e=entryOf(j,p.id),t=entryTotal(e);
+      per.push({judge:j.judgeName,total:t.filled?t.total:null,filled:t.filled,entry:e});
+      if(t.filled===CRITERIA.length){sum+=t.total;cnt++;}
+      CRITERIA.forEach(function(c){if(typeof e[c.k]==="number"){crit[c.k].sum+=e[c.k];crit[c.k].n++;}});
+      (e.awards||[]).forEach(function(a){awards[a]=(awards[a]||0)+1});
+      if(e.notes)notes.push({judge:j.judgeName,text:e.notes});
+    });
+    return {p:p,per:per,total:sum,count:cnt,avg:cnt?sum/cnt:0,awards:awards,notes:notes,crit:crit};
+  });
+  var sorted=rows.slice().sort(function(a,b){return (b.total-a.total)||(b.avg-a.avg)});
+  sorted.forEach(function(r,i){r.rank=(i>0&&sorted[i-1].total===r.total)?sorted[i-1].rank:(i+1)});
+  return {rows:rows,sorted:sorted,judges:scores};
+}
+function hostResults(){
+  var wrap=el("div","stack"),agg=buildRows(),rows=agg.sorted,judges=agg.judges;
+  var roster=(hostData.event.judges)||[],expected=roster.length||judges.length;
+  var projects=hostData.projects||[],cells=projects.length*(expected||1),filled=0;
+  rows.forEach(function(r){r.per.forEach(function(x){if(x.filled===CRITERIA.length)filled++})});
+  var tiles=el("div","tiles");
+  [[projects.length,"Projects"],[roster.length,"On the panel"],[judges.length,"Started scoring"],
+   [(cells?Math.round(filled/cells*100):0)+"%","Complete"]].forEach(function(t){
+    var d=el("div","tile");d.appendChild(el("b",null,String(t[0])));d.appendChild(el("span",null,t[1]));tiles.appendChild(d);});
+  wrap.appendChild(tiles);
+  var bar=el("div","row"),open=hostData.event.scoringOpen!==false;
+  var tg=el("button","btn",open?"Close scoring":"Reopen scoring");
+  tg.addEventListener("click",function(){hostCall("jp_host_event",{p_patch:{scoringOpen:!open}},function(){toast(open?"Scoring closed":"Scoring reopened")})});
+  bar.appendChild(tg);
+  var pubd=!!hostData.event.resultsPublished;
+  var pb=el("button","btn pri",pubd?"Hide results from judges":"Show results to judges");
+  pb.addEventListener("click",function(){hostCall("jp_host_event",{p_patch:{resultsPublished:!pubd}},function(){toast(pubd?"Hidden":"Judges can now see the results")})});
+  bar.appendChild(pb);
+  var ex=el("button","btn","Export CSV");ex.addEventListener("click",function(){exportCSV(rows,judges)});
+  bar.appendChild(ex);
+  var rf=el("button","btn sm","Refresh");rf.addEventListener("click",function(){loadHost(hcode()).then(function(){toast("Refreshed")})});
+  bar.appendChild(rf);
+  wrap.appendChild(bar);
+  if(!projects.length){var e=el("div","card pad");e.textContent="Add projects first and the standings build themselves as judges score.";wrap.appendChild(e);return wrap;}
+  var tw=el("div","tblwrap"),tb=el("table"),thead=el("thead"),trh=el("tr");
+  [["#","rank"],["Project","nm"],["Team","nm"]].forEach(function(h){trh.appendChild(el("th",h[1],h[0]))});
+  judges.forEach(function(j){trh.appendChild(el("th","num",j.judgeName))});
+  ["Total","Avg","Judges"].forEach(function(h){trh.appendChild(el("th","num",h))});
+  thead.appendChild(trh);tb.appendChild(thead);
+  var tbody=el("tbody");
+  rows.forEach(function(r){
+    var tr=el("tr");
+    tr.appendChild(el("td","rank num",String(r.rank)));
+    var tdn=el("td","nm"),a=el("button",null,r.p.title||"Untitled");
+    a.style.cssText="border:0;background:transparent;padding:0;font-weight:600;text-align:left;cursor:pointer;color:var(--ink);font-family:inherit;font-size:inherit";
+    a.addEventListener("click",function(){openPid=(openPid===r.p.id?null:r.p.id);render();});
+    tdn.appendChild(a);tr.appendChild(tdn);
+    tr.appendChild(el("td","nm",r.p.team||""));
+    r.per.forEach(function(x){var td=el("td","num",x.filled?String(x.total):"–");
+      if(!x.filled)td.style.color="var(--muted)";else if(x.filled<CRITERIA.length)td.style.color="var(--warn)";
+      tr.appendChild(td);});
+    tr.appendChild(el("td","num",String(r.total)));
+    tr.appendChild(el("td","num",r.count?r.avg.toFixed(1):"–"));
+    var tdc=el("td","num",r.count+"/"+(expected||r.count));
+    if(expected&&r.count<expected)tdc.style.color="var(--warn)";
+    tr.appendChild(tdc);tbody.appendChild(tr);
+    if(openPid===r.p.id){
+      var tr2=el("tr"),td2=el("td");td2.colSpan=6+judges.length;
+      td2.style.whiteSpace="normal";td2.style.background="var(--surface-2)";
+      td2.appendChild(detailBlock(r));tr2.appendChild(td2);tbody.appendChild(tr2);}
+  });
+  tb.appendChild(tbody);tw.appendChild(tb);wrap.appendChild(tw);
+  wrap.appendChild(el("p","tiny muted","Total counts only judges who finished all four criteria on that project. A dash means not scored; amber means part-scored. Click a project for the breakdown. This page refreshes itself every few seconds."));
+  var tally={};rows.forEach(function(r){for(var k in r.awards)tally[k]=(tally[k]||0)+r.awards[k]});
+  var keys=Object.keys(tally);
+  if(keys.length){
+    var ac=el("div","card pad stack");ac.appendChild(el("div","sec-title","Award nominations"));
+    var at=el("div","stack");
+    keys.sort().forEach(function(k){
+      var line=el("div","row");line.appendChild(el("b",null,k));
+      var win=rows.filter(function(r){return r.awards[k]}).sort(function(a,b){return b.awards[k]-a.awards[k]});
+      var sp=el("span","small muted",win.map(function(r){return (r.p.title||"Untitled")+" ("+r.awards[k]+")"}).join(", "));
+      sp.style.flex="1";line.appendChild(sp);at.appendChild(line);});
+    ac.appendChild(at);wrap.appendChild(ac);}
+  return wrap;
+}
+function detailBlock(r){
+  var d=el("div","stack");d.style.padding="6px 0 10px";
+  var cw=el("div","tiles");
+  CRITERIA.forEach(function(c){var o=r.crit[c.k],t=el("div","tile");
+    t.appendChild(el("b",null,o.n?(o.sum/o.n).toFixed(1):"–"));t.appendChild(el("span",null,c.label));cw.appendChild(t);});
+  d.appendChild(cw);
+  if(r.notes.length){
+    var nl=el("div","stack");nl.appendChild(el("div","sec-title","Judges' notes"));
+    r.notes.forEach(function(n){var b=el("div","card pad");b.style.boxShadow="none";
+      b.appendChild(el("div","tiny muted",n.judge));
+      var p=el("div","small");p.style.whiteSpace="pre-wrap";p.textContent=n.text;b.appendChild(p);nl.appendChild(b);});
+    d.appendChild(nl);
+  } else d.appendChild(el("p","small muted","No notes on this project yet."));
+  return d;
+}
+/* ---------- host: projects ---------- */
+function projectForm(p){
+  var isNew=!p,c=el("div","card pad stack");
+  c.appendChild(el("h3",null,isNew?"Add a project":"Edit project"));
+  c.appendChild(field("f_title","Project title",p&&p.title,"text","Title of the solution"));
+  c.appendChild(field("f_team","Team",p&&p.team,"text","Team 1, or the team's name"));
+  c.appendChild(field("f_desc","Description",p&&p.description,"area","What it does and the problem it solves."));
+  c.appendChild(field("f_mem","Team members",p&&p.members,"text","Names, comma separated"));
+  c.appendChild(field("f_plink","Project link",p&&p.projectLink,"url","https://"));
+  c.appendChild(field("f_slink","Presentation link",p&&p.presentationLink,"url","https://"));
+  var row=el("div","row"),save=el("button","btn pri",isNew?"Add project":"Save changes");
+  save.addEventListener("click",function(){
+    if(!val("f_title")){toast("Give the project a title",true);return;}
+    var doc={title:val("f_title"),team:val("f_team"),description:val("f_desc"),members:val("f_mem"),
+             projectLink:val("f_plink"),presentationLink:val("f_slink")};
+    if(!isNew){doc.id=p.id;doc.order=p.order;}
+    save.disabled=true;
+    hostCall("jp_host_project",{p_project:doc},function(){editPid=null;toast(isNew?"Project added":"Saved");});
+  });
+  row.appendChild(save);
+  var cancel=el("button","btn","Cancel");cancel.addEventListener("click",function(){editPid=null;render()});
+  row.appendChild(cancel);c.appendChild(row);return c;
+}
+function hostProjects(){
+  var wrap=el("div","stack"),projects=hostData.projects||[];
+  if(editPid==="new")wrap.appendChild(projectForm(null));
+  else{var add=el("button","btn pri","Add a project");
+    add.addEventListener("click",function(){editPid="new";render()});
+    var r=el("div","row");r.appendChild(add);
+    if(projects.length)r.appendChild(el("span","small muted",projects.length+" project"+(projects.length===1?"":"s")));
+    wrap.appendChild(r);}
+  if(!projects.length&&editPid!=="new"){
+    var e=el("div","card pad stack");e.appendChild(el("h3",null,"No projects yet"));
+    e.appendChild(el("p","small muted","Add one per team. Judges see the title, team, description, members and links."));
+    wrap.appendChild(e);return wrap;}
+  projects.forEach(function(p,i){
+    if(editPid===p.id){wrap.appendChild(projectForm(p));return;}
+    var c=el("div","card pad stack"),top=el("div","row"),t=el("div","grow");
+    t.appendChild(el("h3",null,p.title||"Untitled"));
+    if(p.team)t.appendChild(el("div","small muted",p.team));
+    top.appendChild(t);
+    var up=el("button","btn sm","↑");up.disabled=(i===0);
+    up.addEventListener("click",function(){swapOrder(projects,i,i-1)});
+    var dn=el("button","btn sm","↓");dn.disabled=(i===projects.length-1);
+    dn.addEventListener("click",function(){swapOrder(projects,i,i+1)});
+    var ed=el("button","btn sm","Edit");ed.addEventListener("click",function(){editPid=p.id;render()});
+    var rm=el("button","btn sm danger","Delete");
+    rm.addEventListener("click",function(){
+      if(!confirm("Delete \""+(p.title||"this project")+"\"? Scores judges gave it drop out of the standings."))return;
+      hostCall("jp_host_delete_project",{p_id:p.id},function(){toast("Deleted")});});
+    [up,dn,ed,rm].forEach(function(b){top.appendChild(b)});
+    c.appendChild(top);
+    if(p.description){var d=el("p","small");d.style.cssText="white-space:pre-wrap;margin:0";
+      d.textContent=p.description.length>240?p.description.slice(0,240)+"…":p.description;c.appendChild(d);}
+    var bits=[];if(p.members)bits.push(p.members);
+    if(safeUrl(p.projectLink))bits.push("project link");if(safeUrl(p.presentationLink))bits.push("presentation link");
+    if(bits.length)c.appendChild(el("div","tiny muted",bits.join(" · ")));
+    wrap.appendChild(c);});
+  return wrap;
+}
+function swapOrder(projects,a,b){
+  var pa=projects[a],pb=projects[b];
+  rpc("jp_host_project",{p_host_code:hcode(),p_project:{id:pa.id,title:pa.title,order:pb.order}})
+   .then(function(){return rpc("jp_host_project",{p_host_code:hcode(),p_project:{id:pb.id,title:pb.title,order:pa.order}})})
+   .then(function(){return loadHost(hcode())})
+   .catch(function(){toast("Could not reorder",true)});
+}
+/* ---------- host: judges ---------- */
+function hostJudges(){
+  var wrap=el("div","stack"),roster=(hostData.event.judges)||[],scores=hostData.scores||[];
+  var c=el("div","card pad stack");
+  c.appendChild(flour("h3",null,"The judging panel",7));
+  c.appendChild(el("p","small muted","Judges pick their name from this list when they open the link."));
+  var row=el("div","editrow");row.appendChild(field("j_new","Judge name","","text","First and last name"));
+  var add=el("button","btn pri","Add judge");
+  add.addEventListener("click",function(){
+    var n=val("j_new");if(!n){toast("Type a name first",true);return;}
+    if(roster.some(function(j){return j.name.toLowerCase()===n.toLowerCase()})){toast("Already on the panel",true);return;}
+    hostCall("jp_host_event",{p_patch:{judges:roster.concat([{id:n.toLowerCase().replace(/[^a-z0-9]+/g,"-"),name:n}])}},
+      function(){toast("Added")});});
+  row.appendChild(add);c.appendChild(row);wrap.appendChild(c);
+  if(!roster.length)return wrap;
+  var projects=hostData.projects||[],list=el("div","jlist");
+  roster.forEach(function(j){
+    var r=el("div","jrow");r.appendChild(el("span","nm",j.name));
+    var rec=scores.filter(function(s){return s.judgeName===j.name}),done=0;
+    rec.forEach(function(s){projects.forEach(function(p){if(isComplete(entryOf(s,p.id)))done++})});
+    if(!rec.length)r.appendChild(el("span","chip","Not started"));
+    else if(projects.length&&done>=projects.length)r.appendChild(el("span","chip done","All "+projects.length+" scored"));
+    else r.appendChild(el("span","chip warn",done+" of "+projects.length+" scored"));
+    if(rec.length>1)r.appendChild(el("span","chip warn",rec.length+" devices"));
+    var rm=el("button","btn sm danger","Remove");
+    rm.addEventListener("click",function(){
+      if(!confirm("Remove "+j.name+" from the panel? Scores they saved stay in the results."))return;
+      hostCall("jp_host_event",{p_patch:{judges:roster.filter(function(x){return x.name!==j.name})}});});
+    r.appendChild(rm);list.appendChild(r);});
+  wrap.appendChild(list);
+  if(scores.length){
+    var sr=el("div","card pad stack");
+    sr.appendChild(el("h3",null,"Scores on record"));
+    sr.appendChild(el("p","small muted","One row per device that has started. Remove a duplicate, a wrong name, or a test row. This cannot be undone."));
+    var sl=el("div","jlist");
+    scores.forEach(function(s){
+      var r=el("div","jrow");
+      var onPanel=roster.some(function(j){return j.name===s.judgeName});
+      r.appendChild(el("span","nm",s.judgeName||"(no name yet)"));
+      var done=0;projects.forEach(function(p){if(isComplete(entryOf(s,p.id)))done++});
+      r.appendChild(el("span","chip"+(done?" done":""),done+" of "+projects.length+" scored"));
+      if(!onPanel)r.appendChild(el("span","chip warn","Not on the panel"));
+      var rm=el("button","btn sm danger","Remove");
+      rm.addEventListener("click",function(){
+        if(!confirm("Remove the scores saved by \""+(s.judgeName||"this device")+"\"? This cannot be undone."))return;
+        rm.disabled=true;
+        hostCall("jp_host_remove_scores",{p_token:s.token},function(){toast("Removed")});
+      });
+      r.appendChild(rm);
+      sl.appendChild(r);
+    });
+    sr.appendChild(sl);
+    wrap.appendChild(sr);
+  }
+  return wrap;
+}
+/* ---------- host: setup ---------- */
+function hostSetup(){
+  var wrap=el("div","stack"),ev=hostData.event;
+  var c=el("div","card pad stack");c.appendChild(el("h3",null,"Event"));
+  c.appendChild(field("s_name","Event name",ev.name,"text","2Create Beirut"));
+  c.appendChild(field("s_code","Judges' code",ev.judgeCode,"text","BEIRUT26"));
+  var sv=el("button","btn pri","Save");
+  sv.addEventListener("click",function(){
+    hostCall("jp_host_event",{p_patch:{name:val("s_name"),judgeCode:val("s_code")}},function(){toast("Saved")});});
+  c.appendChild(sv);
+  var link=el("p","tiny muted");link.textContent="Judges open "+location.origin+location.pathname+" and type the judges' code. Your dashboard is the same address with #host on the end. Keep that one to yourself.";
+  c.appendChild(link);
+  wrap.appendChild(c);
+  var a=el("div","card pad stack");a.appendChild(el("h3",null,"Award categories"));
+  a.appendChild(el("p","small muted","Judges can tag a project for any of these. Empty turns nominations off."));
+  var aw=ev.awards||[],chips=el("div","awards");
+  aw.forEach(function(name){var b=el("button",null,name+"  ✕");b.type="button";
+    b.addEventListener("click",function(){hostCall("jp_host_event",{p_patch:{awards:aw.filter(function(x){return x!==name})}})});
+    chips.appendChild(b);});
+  if(aw.length)a.appendChild(chips);
+  var arow=el("div","editrow");arow.appendChild(field("a_new","Add a category","","text","Best Storytelling"));
+  var ab=el("button","btn","Add");
+  ab.addEventListener("click",function(){var n=val("a_new");if(!n)return;
+    if(aw.indexOf(n)>=0){toast("Already there",true);return;}
+    hostCall("jp_host_event",{p_patch:{awards:aw.concat([n])}});});
+  arow.appendChild(ab);a.appendChild(arow);wrap.appendChild(a);
+  var im=el("div","card pad stack");im.appendChild(el("h3",null,"Paste in a judge's scores"));
+  im.appendChild(el("p","small muted","If a judge scored somewhere else, paste their block here to fold it into the results."));
+  var ta=el("textarea");ta.id="imp";ta.placeholder="Paste the block here";im.appendChild(ta);
+  var ib=el("button","btn","Import");
+  ib.addEventListener("click",function(){
+    var raw=val("imp");if(!raw){toast("Nothing to import",true);return;}
+    var o;try{o=JSON.parse(raw)}catch(e){toast("That is not a scores block",true);return;}
+    if(!o.judgeName||!o.entries){toast("Missing the judge name or scores",true);return;}
+    hostCall("jp_host_import",{p_name:o.judgeName,p_entries:o.entries},function(){toast("Imported "+o.judgeName)});});
+  im.appendChild(ib);wrap.appendChild(im);
+  var h=el("div","card pad stack");h.appendChild(el("h3",null,"How this works"));
+  var ul=el("div","stack");
+  [["Anyone can judge","No account and no sign-in. Send judges the link and the code."],
+   ["They score blind","Each judge sees only their own scores. The server will not return anyone else's."],
+   ["Four criteria, 1 to 5","Concept/Product, Innovation, Impact/Execution, Presentation. Twenty points per judge, per project."],
+   ["Reveal when ready","Close scoring to lock the forms, then Show results to judges."]].forEach(function(x){
+    var b=el("div");b.appendChild(el("b",null,x[0]));
+    var p=el("p","small muted",x[1]);p.style.margin="2px 0 0";b.appendChild(p);ul.appendChild(b);});
+  h.appendChild(ul);wrap.appendChild(h);
+  return wrap;
+}
+/* ---------- CSV ---------- */
+function cc(v){return '"'+String(v==null?"":v).replace(/"/g,'""')+'"';}
+function exportCSV(rows,judges){
+  var L=[],ev=hostData.event;
+  L.push([cc("SUMMARY"),cc(ev.name),cc(new Date().toISOString().slice(0,10))].join(","));L.push("");
+  L.push([cc("Rank"),cc("Project"),cc("Team")].concat(judges.map(function(j){return cc(j.judgeName)}))
+    .concat([cc("Total"),cc("Average"),cc("Judges scored")]).join(","));
+  rows.forEach(function(r){
+    L.push([cc(r.rank),cc(r.p.title),cc(r.p.team)]
+      .concat(r.per.map(function(x){return cc(x.filled?x.total:"")}))
+      .concat([cc(r.total),cc(r.count?r.avg.toFixed(2):""),cc(r.count)]).join(","));});
+  L.push("");L.push(cc("DETAIL BY JUDGE"));L.push("");
+  L.push([cc("Project"),cc("Team"),cc("Judge")].concat(CRITERIA.map(function(c){return cc(c.label)}))
+    .concat([cc("Judge total"),cc("Award nominations"),cc("Notes")]).join(","));
+  rows.forEach(function(r){r.per.forEach(function(x){var e=x.entry||{};
+    L.push([cc(r.p.title),cc(r.p.team),cc(x.judge)]
+      .concat(CRITERIA.map(function(c){return cc(typeof e[c.k]==="number"?e[c.k]:"")}))
+      .concat([cc(x.filled?x.total:""),cc((e.awards||[]).join("; ")),cc(e.notes||"")]).join(","));});});
+  L.push("");L.push(cc("PROJECT BRIEFS"));L.push("");
+  L.push([cc("Project"),cc("Team"),cc("Members"),cc("Project link"),cc("Presentation link"),cc("Description")].join(","));
+  (hostData.projects||[]).forEach(function(p){
+    L.push([cc(p.title),cc(p.team),cc(p.members),cc(p.projectLink),cc(p.presentationLink),cc(p.description)].join(","));});
+  var blob=new Blob(["﻿"+L.join("\r\n")],{type:"text/csv;charset=utf-8;"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download=(ev.name||"judging").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")+"-scores.csv";
+  document.body.appendChild(a);a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1000);
+  toast("CSV downloaded");
+}
+
+boot();
+})();
+</script>
+</body>
+</html>
