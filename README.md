@@ -9,7 +9,9 @@ Host dashboard: the same address with `#host` on the end.
 
 ## Rubric
 
-Four criteria, scored 1 to 5, 20 points per judge per project:
+Eight criteria, scored 1 to 5, 40 points per judge per project, in two groups.
+
+**The project**
 
 | Criterion | Asks |
 |---|---|
@@ -18,10 +20,25 @@ Four criteria, scored 1 to 5, 20 points per judge per project:
 | Impact / Execution | How much change could it make? Is it implementable? How hard to scale? |
 | Presentation | How well did the team communicate and handle questions? |
 
+**Redemptive practice**, one per stage of the cycle in Part 4 of the FaithTech
+Redemptive Technology Playbook 2.0:
+
+| Criterion | Asks |
+|---|---|
+| Lament: proximity to the pain | Whose pain did they listen to directly? Did it change their understanding, or only confirm their first idea? Have they named the deeper causes? |
+| Discern: was building the right response? | Did they weigh whether a product was the answer at all? Did they look to receive or repurpose before building new? Why was creating the faithful response? |
+| Build: trade-offs and guardrails | What did they give up: speed, scale, data, control, reach? What guardrails against misuse? Does it strengthen real relationships rather than simulate them? |
+| Steward: responsibility after today | Who tends it once the hackathon ends? What would make them stop or hand it on? What fruit would they watch for in people, product and industry? |
+
+The Steward stage of the playbook already asks teams to present whom the product
+serves, what transformation could happen, what risks remain and what
+responsibility they are taking, so these are things a team should be saying in
+the pitch rather than things a judge has to guess at.
+
 Judges can also leave private notes and nominate a project for award categories.
 
 Projects are ranked by **average** judge total: a project's total divided by the
-judges who scored all four criteria on it. Once every judge has scored every
+judges who scored every criterion on it. Once every judge has scored every
 project this is the same order as ranking by total, but it does not punish a
 project one judge skipped.
 

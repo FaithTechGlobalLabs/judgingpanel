@@ -133,7 +133,11 @@ label.fld>span{display:block;font-size:11px;font-weight:600;letter-spacing:.09em
 .links{display:flex;gap:8px;flex-wrap:wrap}
 .links a{display:inline-block;border:1px solid var(--line-strong);border-radius:var(--r);padding:8px 13px;font-size:13px;font-weight:500;text-decoration:none;background:var(--surface);color:var(--ink)}
 .links a:hover{background:var(--surface-2)}
+.critgroup{display:flex;align-items:baseline;gap:8px;margin-top:6px;padding-top:16px;border-top:2px solid var(--ink)}
+.critgroup span{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-family:var(--ft-font-body)}
+.critgroup em{font-family:var(--ft-font-accent);font-style:italic;font-size:13px;color:var(--muted)}
 .crit{border-top:1px solid var(--line);padding-top:15px}
+.critgroup + .crit{border-top:0;padding-top:10px}
 .crit h4{font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .crit .q{font-size:12.5px;color:var(--muted);white-space:pre-line;margin:6px 0 11px;line-height:1.5}
 .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
@@ -276,10 +280,14 @@ table.mx th .pt{display:block;max-width:110px;margin:0 auto;overflow:hidden;text
 "use strict";
 (function(){
 const CRITERIA=[
- {k:"concept",label:"Concept / Product",q:"Does the product address the challenge?\nHow user-friendly is the approach?\nHow much progress did they make during the event?"},
- {k:"innovation",label:"Innovation",q:"Does the project portray a creative approach to the issue?\nDoes the project address an actual need?\nDid they start from scratch or build on existing technology?"},
- {k:"impact",label:"Impact / Execution",q:"How much impact (quality and quantity) could the solution have?\nCould it produce a big change or a little change to the problem it addresses?\nIs this solution implementable?\nHow hard would it be to scale?"},
- {k:"presentation",label:"Presentation",q:"How well did the team communicate with each other and the audience?\nHow well did they respond to questions from judges?"}
+ {g:"The project",k:"concept",short:"Concept",label:"Concept / Product",q:"Does the product address the challenge?\nHow user-friendly is the approach?\nHow much progress did they make during the event?"},
+ {k:"innovation",short:"Innovation",label:"Innovation",q:"Does the project portray a creative approach to the issue?\nDoes the project address an actual need?\nDid they start from scratch or build on existing technology?"},
+ {k:"impact",short:"Impact",label:"Impact / Execution",q:"How much impact (quality and quantity) could the solution have?\nCould it produce a big change or a little change to the problem it addresses?\nIs this solution implementable?\nHow hard would it be to scale?"},
+ {k:"presentation",short:"Presentation",label:"Presentation",q:"How well did the team communicate with each other and the audience?\nHow well did they respond to questions from judges?"},
+ {g:"Redemptive practice",k:"lament",short:"Lament",label:"Lament: proximity to the pain",q:"Whose pain did the team listen to directly, and how close did they get?\nDid what they heard change their understanding of the problem, or only confirm their first idea?\nHave they named the deeper causes sitting beneath the visible problem?"},
+ {k:"response",short:"Discern",label:"Discern: was building the right response?",q:"Did the team weigh whether a product was the right answer at all?\nDid they check whether a solution already exists to receive, or one they could redemptively repurpose, before building something new?\nCan they say why creating was the faithful response here?"},
+ {k:"tradeoffs",short:"Build",label:"Build: trade-offs and guardrails",q:"What did the team give up to stay faithful: speed, scale, data, control, reach?\nHave they designed guardrails against the ways this could be misused or abused?\nDoes it strengthen real relationships rather than simulate them?"},
+ {k:"stewardship",short:"Steward",label:"Steward: responsibility after today",q:"Have they named who tends this once the hackathon ends?\nCan they say honestly what might go wrong, and what would make them stop or hand it on?\nDo they know what fruit they would look for in people, in the product, and in the industry?"}
 ];
 const MAXC=5, MAXTOTAL=CRITERIA.length*MAXC;
 const LS={code:"jp.code",host:"jp.host",token:"jp.token",judge:"jp.judge",draft:"jp.draft",dirty:"jp.dirty"};
@@ -920,6 +928,11 @@ function projectCard(p,i,projects){
     lw.appendChild(lk);body.appendChild(lw);}
   var locked=(panel.event.scoringOpen===false);
   CRITERIA.forEach(function(c){
+    if(c.g){
+      var gh=el("div","critgroup");gh.appendChild(el("span",null,c.g));
+      if(c.g==="Redemptive practice")gh.appendChild(el("em",null,"from the Playbook"));
+      body.appendChild(gh);
+    }
     var w=el("div","crit"),h=el("h4");h.appendChild(el("span",null,c.label));
     var vv=el("span","muted");vv.textContent=(typeof e[c.k]==="number"?e[c.k]+" / "+MAXC:"not scored");
     h.appendChild(vv);w.appendChild(h);
@@ -1375,7 +1388,7 @@ function standingsCard(a){
   var expected=a.panelJudges.length;
   var tw=el("div","tblwrap"),t=el("table","st"),th=el("thead"),tr=el("tr");
   tr.appendChild(el("th","num","#"));tr.appendChild(el("th",null,"Project"));tr.appendChild(el("th",null,"Average"));
-  CRITERIA.forEach(function(cr){var x=el("th","num",cr.label.split(" /")[0]);x.title=cr.label+": panel average, of "+MAXC;tr.appendChild(x);});
+  CRITERIA.forEach(function(cr){var x=el("th","num",cr.short||cr.label.split(" /")[0]);x.title=cr.label+": panel average, of "+MAXC;tr.appendChild(x);});
   tr.appendChild(el("th","num","Spread"));tr.appendChild(el("th","num","Judges"));
   th.appendChild(tr);t.appendChild(th);
   var tb=el("tbody");
@@ -1421,7 +1434,7 @@ function standingsCard(a){
 function breakdown(r,a){
   var d=el("div","stack"),wrap=el("div","inner"),t=el("table"),th=el("thead"),tr=el("tr");
   tr.appendChild(el("th",null,"Judge"));
-  CRITERIA.forEach(function(c){tr.appendChild(el("th","num",c.label.split(" /")[0]));});
+  CRITERIA.forEach(function(c){var x=el("th","num",c.short||c.label.split(" /")[0]);x.title=c.label;tr.appendChild(x);});
   tr.appendChild(el("th","num","Total"));tr.appendChild(el("th",null,"Awards"));tr.appendChild(el("th",null,"Notes"));
   th.appendChild(tr);t.appendChild(th);
   var tb=el("tbody"),seen={};
